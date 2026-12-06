@@ -1,0 +1,62 @@
+# Mesh Build Stats
+
+Menüleisten-App für macOS zu [Mesh Build](https://github.com/toolwerk/meshbuild-cli):
+welche Baurechner frei sind, wo deine Aufträge laufen und wann sie fertig sind, dazu
+ein Verlauf mit Aufträgen, Bauzeit und Belegung je Rechner.
+
+Die App spricht mit keinem Baurechner selbst. Sie liest, was das installierte
+`meshbuild` per `status --all --json` meldet, und hat keine eigenen Schlüssel.
+
+Konzept und Mockups: https://claude.ai/artifact/SHz2WFT83GcASgvMhcgNEb ·
+Spezifikation: [SPEC.md](SPEC.md)
+
+## Funktionen
+
+- **Symbol in der Menüleiste** in Zustandsfarbe: grün frei, blau eigener Auftrag läuft,
+  gelb wartet oder voll, rot gescheitert. Wahlweise mit freien Plätzen (`4/5`) oder
+  Mini-Balken.
+- **Aufträge:** eigene Aufträge auf allen Rechnern und diesem Mac. Laufende mit
+  Takt-Marke bei der üblichen Dauer; Log, Ergebnisse öffnen, losgelöste abbrechen.
+- **Rechner:** Plätze (eigene, fremde, freie), Last, RAM, Platte, Version, geleert,
+  weg seit.
+- **Verlauf:** Aufträge je Tag, Bauzeit, Belegung je Rechner, Median je Auftrag,
+  CSV kopieren.
+- **Mitteilungen** bei fertig und gescheitert, wahlweise bei Rechner weg.
+- **Widgets** für Plätze und Verlauf.
+
+## Voraussetzungen
+
+- macOS 14 oder neuer
+- `meshbuild` installiert (`~/.cargo/bin`, siehe meshbuild-cli), Rechnerliste
+  eingerichtet
+- Bauen: Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+
+## Bauen
+
+```bash
+make build      # Debug-Build nach build/
+make run        # bauen und starten
+make test       # Tests des Kerns (swift test) und App-Build
+make demo       # mit Demo-Daten starten, ohne meshbuild (nur Debug)
+```
+
+Debug-Builds signiert das Makefile mit einem „Apple Development“-Zertifikat aus dem
+Schlüsselbund, falls vorhanden, sonst ad hoc. Nur mit Team-Signatur bekommen die
+Widgets Daten (App Group `<Team-ID>.de.toolwerk.MeshBuildStats`).
+
+## Was die App liest, schreibt und aufruft
+
+- Ruft auf: `meshbuild status --all --json`, `meshbuild status --json` (nur wenn der
+  Dienst auf diesem Mac läuft), `meshbuild logs --json`, `meshbuild version`, und nach
+  Bestätigung `meshbuild release` für eigene losgelöste Aufträge.
+- Liest: `~/.meshbuild/sock` (läuft der Dienst?), `~/.meshbuild/detached/*.json`,
+  Ordnernamen unter `~/.meshbuild/results/`.
+- Schreibt: nur `~/Library/Application Support/MeshBuildStats/` (Verlauf) und die
+  Einstellungen.
+- Nie: `approve`, `update`, `hostlist`, `host`, `init`. Befehle, die Touch ID brauchen,
+  zeigt die App nur zum Kopieren.
+
+## Deploy
+
+Noch kein Release-Weg; geplant wie bei Token Stats (Developer ID, Notarisierung,
+Sparkle).
