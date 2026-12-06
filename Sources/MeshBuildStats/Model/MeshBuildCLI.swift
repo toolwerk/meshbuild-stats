@@ -92,18 +92,24 @@ struct MeshBuildCLI: Sendable {
 
         let timedOut = Flag()
         let killer = DispatchWorkItem {
-            if process.isRunning {
-                timedOut.raise()
-                process.terminate()
+            guard process.isRunning else { return }
+            timedOut.raise()
+            process.terminate()
+            // Wer SIGTERM übergeht, bekommt nach 3 s SIGKILL; sonst hinge die Abfrage für immer.
+            let pid = process.processIdentifier
+            DispatchQueue.global().asyncAfter(deadline: .now() + 3) {
+                if process.isRunning { kill(pid, SIGKILL) }
             }
         }
         DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: killer)
         process.waitUntilExit()
         killer.cancel()
+        // Beide Enden abwarten, höchstens 2 s; danach beide Leser abmelden.
         let deadline = DispatchTime.now() + 2
-        for pipe in [out, err] where closed.wait(timeout: deadline) == .timedOut {
-            pipe.fileHandleForReading.readabilityHandler = nil
-        }
+        _ = closed.wait(timeout: deadline)
+        _ = closed.wait(timeout: deadline)
+        out.fileHandleForReading.readabilityHandler = nil
+        err.fileHandleForReading.readabilityHandler = nil
         return CLIResult(stdout: stdout.value, stderr: stderr.value,
                          status: process.terminationStatus, timedOut: timedOut.isRaised)
     }

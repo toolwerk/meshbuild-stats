@@ -69,12 +69,13 @@ final class MeshStore {
 
     func start() {
         cli = MeshBuildCLI.locate()
-        Task {
-            if let cli, let result = try? await cli.run(["version"], timeout: 5), result.succeeded {
-                cliVersion = String(decoding: result.stdout, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-            }
-        }
         poke()
+    }
+
+    private func loadVersion(_ cli: MeshBuildCLI) async {
+        if let result = try? await cli.run(["version"], timeout: 5), result.succeeded {
+            cliVersion = String(decoding: result.stdout, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
     }
 
     /// Sofort abfragen und den Takt neu beginnen.
@@ -96,18 +97,34 @@ final class MeshStore {
         return active ? settings.activeInterval : settings.idleInterval
     }
 
+    /// Läuft schon eine Abfrage, folgt ihr genau eine weitere, damit ein Klick auf
+    /// Aktualisieren oder ein Abbrechen nicht in einer älteren Antwort untergeht.
     func refresh() async {
-        guard !isRefreshing, !isDemo else { return }
+        guard !isDemo else { return }
+        guard !isRefreshing else {
+            refreshAgain = true
+            return
+        }
+        repeat {
+            refreshAgain = false
+            await performRefresh()
+        } while refreshAgain
+    }
+
+    private var refreshAgain = false
+
+    private func performRefresh() async {
         guard let cli else {
             cli = MeshBuildCLI.locate()
             if cli == nil {
                 error = "meshbuild nicht gefunden (~/.cargo/bin, /opt/homebrew/bin, /usr/local/bin)"
                 return
             }
-            return await refresh()
+            return await performRefresh()
         }
         isRefreshing = true
         defer { isRefreshing = false }
+        if cliVersion == nil { await loadVersion(cli) }
 
         async let all = cli.run(["status", "--all", "--json"])
         async let local = localAnswer(cli)
@@ -157,6 +174,8 @@ final class MeshStore {
         }
         if !update.runs.isEmpty { historyRevision += 1 }
         for case .finished(let record) in update.events {
+            // Selbst abgebrochen: endet mit 125, ist aber kein Scheitern.
+            if released.remove(record.id) != nil { continue }
             if record.exit.map({ $0 != 0 }) == true, !popoverOpen { unseenFailure = true }
             onEvent?(.finished(record))
         }
@@ -232,7 +251,10 @@ final class MeshStore {
         }
     }
 
-    /// Näherung (SPEC §1): erster Ordner `<rechner>-<unixzeit>-<nr>` nach dem Eingang.
+    /// Näherung (SPEC §1): Ordner heißen `<rechner>-<unixzeit>-<nr>` und entstehen nach dem
+    /// Lauf. Je Rechner bekommt jeder fertige Auftrag in Eingangsreihenfolge den ersten noch
+    /// freien Ordner nach seinem Ende (bzw. Eingang), höchstens 5 Min. danach, und nur vor dem
+    /// Eingang des nächsten Auftrags. Losgelöste Aufträge bringen nichts zurück.
     private func findResultFolders(for snapshot: MeshSnapshot) {
         let dir = home.appending(path: ".meshbuild/results")
         guard let names = try? FileManager.default.contentsOfDirectory(atPath: dir.path) else {
@@ -240,17 +262,27 @@ final class MeshStore {
             return
         }
         var found: [String: URL] = [:]
-        for job in snapshot.ownJobs where job.info.state == .done {
-            guard let host = job.host, let arrival = job.info.arrival?.timeIntervalSince1970 else { continue }
+        let byHost = Dictionary(grouping: snapshot.ownJobs.filter { $0.host != nil }, by: { $0.host! })
+        for (host, jobs) in byHost {
             let prefix = host + "-"
-            let candidates = names.compactMap { name -> (TimeInterval, String)? in
+            var folders = names.compactMap { name -> (TimeInterval, String)? in
                 guard name.hasPrefix(prefix),
                       let head = name.dropFirst(prefix.count).split(separator: "-").first,
-                      let secs = TimeInterval(head), secs >= arrival else { return nil }
+                      let secs = TimeInterval(head) else { return nil }
                 return (secs, name)
             }
-            if let first = candidates.min(by: { $0.0 < $1.0 }) {
-                found[job.id] = dir.appending(path: first.1)
+            .sorted { $0.0 < $1.0 }
+            let ordered = jobs.compactMap { job in job.info.arrival.map { (job, $0.timeIntervalSince1970) } }
+                .sorted { $0.1 < $1.1 }
+            for (index, (job, arrival)) in ordered.enumerated() where job.info.state == .done && !job.detached {
+                let ended = recentRuns[job.id]?.ended?.timeIntervalSince1970
+                let from = (ended ?? arrival) - 5
+                var until = (ended ?? arrival) + 300
+                if index + 1 < ordered.count { until = min(until, ordered[index + 1].1) }
+                if let pick = folders.firstIndex(where: { $0.0 >= from && $0.0 <= until }) {
+                    found[job.id] = dir.appending(path: folders[pick].1)
+                    folders.remove(at: pick)
+                }
             }
         }
         resultFolders = found
@@ -268,6 +300,7 @@ final class MeshStore {
             if result.succeeded {
                 return .success(try MeshJSON.logs(result.stdout))
             }
+            if result.timedOut { return .failure(LogError(message: "meshbuild antwortet nicht (Zeitgrenze)")) }
             return .failure(LogError(message: MeshJSON.failure(stdout: result.stdout, stderr: result.stderr) ?? "meshbuild endete mit \(result.status)"))
         } catch {
             return .failure(LogError(message: error.localizedDescription))
@@ -276,15 +309,21 @@ final class MeshStore {
 
     struct LogError: Error { var message: String }
 
+    /// Aufträge, die diese App abgebrochen hat (Schlüssel wie im Verlauf).
+    private var released = Set<String>()
+
     /// Beendet einen eigenen losgelösten Auftrag. Nur nach Bestätigung aufrufen.
     func release(_ job: OwnJob) async -> String? {
         guard job.detached, job.isActive else { return "Nur losgelöste Aufträge lassen sich hier abbrechen." }
         guard !isDemo else { return nil }
         guard let cli else { return "meshbuild nicht gefunden" }
         do {
-            let result = try await cli.run(["release", job.commandID])
+            released.insert(job.id)
+            let result = try await cli.run(["release", job.commandID], timeout: 60)
             poke()
             if result.succeeded { return nil }
+            released.remove(job.id)
+            if result.timedOut { return "meshbuild antwortet nicht (Zeitgrenze)" }
             return MeshJSON.failure(stdout: result.stdout, stderr: result.stderr) ?? "meshbuild endete mit \(result.status)"
         } catch {
             return error.localizedDescription

@@ -17,14 +17,14 @@ struct PopoverView: View {
     init(store: MeshStore, page: PopoverPage? = nil, actions: PopoverActions) {
         self.store = store
         self.actions = actions
-        _page = State(initialValue: page ?? Self.startPage(store.snapshot))
+        _page = State(initialValue: page ?? Self.startPage(store))
     }
 
     /// „Aufträge“, wenn ein eigener Auftrag läuft, wartet oder in der letzten Stunde fertig
     /// wurde; sonst „Rechner“ (SPEC §4).
-    static func startPage(_ snapshot: MeshSnapshot?, now: Date = .now) -> PopoverPage {
-        guard let snapshot else { return .hosts }
-        return JobsPage.groups(snapshot, now: now).isEmpty ? .hosts : .jobs
+    static func startPage(_ store: MeshStore, now: Date = .now) -> PopoverPage {
+        guard let snapshot = store.snapshot else { return .hosts }
+        return JobsPage.groups(snapshot, now: now) { store.recentRuns[$0.id]?.ended }.isEmpty ? .hosts : .jobs
     }
 
     var body: some View {
