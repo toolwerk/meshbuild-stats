@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Ergänzt die von Xcode erzeugte Info.plist um die App Group (Widgets) und das
+     URL-Schema meshbuildstats://, über das Widgets das Popover öffnen. -->
+<plist version="1.0">
+<dict>
+    <key>MeshBuildStatsAppGroup</key>
+    <string>$(APP_GROUP)</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>de.toolwerk.MeshBuildStats</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>meshbuildstats</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>

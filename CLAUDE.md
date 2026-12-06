@@ -18,8 +18,13 @@ Verbindliche Beschreibung mit Begründungen: [SPEC.md](SPEC.md). Vor Änderungen
 - `make build` · `make run` · `make test` (XcodeGen erzeugt `MeshBuildStats.xcodeproj`
   aus `project.yml`; das Projekt ist nicht eingecheckt).
 - Kern allein: `cd Packages/MeshBuildStatsCore && swift test`.
-- Demo ohne echte Rechner (nur Debug): `MESHBUILDSTATS_DEMO=1` beim Start setzen,
-  z. B. `make demo`.
+- Demo ohne echte Rechner (nur Debug): `make demo` (setzt `MESHBUILDSTATS_DEMO=1`,
+  Verlauf nur im Speicher).
+- `make probe`: eine echte Abfrage über `meshbuild`, Stand als Text (nur Debug). Schnellster
+  Test gegen die echten Rechner, ohne Popover.
+- `make screenshots`: Popover, Menüleiste (und Widgets) als PNG nach `screenshots/`, nur
+  Demo-Werte, Hell und Dunkel. ImageRenderer zeichnet keine ScrollView; Seiten nutzen
+  deshalb `PopoverScroll`, das offscreen (`staticRendering`) ohne Scrollen zeichnet.
 - Braucht ein installiertes `meshbuild` (`~/.cargo/bin`, siehe `meshbuild-cli`).
 
 ## Deploy

@@ -175,6 +175,12 @@ public struct LogsOutput: Codable, Sendable, Equatable {
     public var info: JobInfo
     public var host: String?
     public var output: String
+
+    public init(info: JobInfo, host: String?, output: String) {
+        self.info = info
+        self.host = host
+        self.output = output
+    }
 }
 
 /// `{"origin":"meshbuild","error":"…"}` bei Exit-Code 125.

@@ -29,7 +29,7 @@ SSH-Brücke und Freigaben bleiben in `meshbuild`.
 | `meshbuild status --all --json` | Plätze, Last, RAM, Platte, Version, `drained`, `short_of_disk`, eigene Aufträge je Baurechner; Rechner ohne Antwort als `{name, error}` | jeder Takt |
 | `meshbuild status --json` | dasselbe für diesen Mac | jeder Takt, nur wenn `~/.meshbuild/sock` existiert (sonst würde der Aufruf den Dienst starten) |
 | `meshbuild logs <id> --json` | Log-Fenster | auf Klick |
-| `meshbuild release <id>` | Abbrechen | auf Klick und Bestätigung |
+| `meshbuild release <id>` | Abbrechen (Zeitgrenze 60 s); der Auftrag endet dann mit 125, die App meldet das nicht als Scheitern | auf Klick und Bestätigung |
 | `meshbuild version` | Versionsvergleich, Einstellungen | beim Start |
 
 Zusätzlich gelesen (nie geschrieben):
@@ -37,9 +37,10 @@ Zusätzlich gelesen (nie geschrieben):
 - `~/.meshbuild/detached/*.json`: welche Aufträge auf Baurechnern losgelöst sind
   (`host`, `job`, `label`, `since`). Nur diese lassen sich abbrechen.
 - `~/.meshbuild/results/<rechner>-<unixzeit>-<nr>/`: Ergebnisordner. „Ergebnisse
-  öffnen“ nimmt den jüngsten Ordner des Rechners, der nach dem Eingang des Auftrags
-  entstand, und öffnet ihn im Finder. Das ist eine Näherung, solange der Dienst den
-  Ordner nicht nennt.
+  öffnen“ nimmt je Rechner, in Eingangsreihenfolge, für jeden fertigen Auftrag den ersten
+  noch freien Ordner nach seinem Ende (sonst Eingang), höchstens 5 Min. danach und vor dem
+  Eingang des nächsten Auftrags, und zeigt ihn im Finder. Losgelöste Aufträge bringen
+  nichts zurück. Das ist eine Näherung, solange der Dienst den Ordner nicht nennt.
 
 ### Aufruf
 
@@ -48,7 +49,7 @@ Zusätzlich gelesen (nie geschrieben):
   gefundene Pfad mit Version angezeigt.
 - `Process` ohne Shell, Argumente als Liste, `PATH` = Ordner von `meshbuild` +
   `/usr/bin:/bin:/usr/sbin:/sbin` (für `ssh`), sonst die Umgebung der App.
-- Zeitgrenze 20 s je Aufruf, danach `terminate`. Ein Rechner, der nicht antwortet,
+- Zeitgrenze 20 s je Aufruf (`release` 60 s), danach SIGTERM, 3 s später SIGKILL. Ein Rechner, der nicht antwortet,
   hält `status --all` laut meshbuild-cli höchstens rund 10 s auf.
 - Exit-Code ≠ 0 mit `{"origin":"meshbuild","error":…}` auf stdout oder stderr: Fehler
   anzeigen, letzte Werte stehen lassen.
@@ -74,8 +75,9 @@ von anderen nie.
 - Takt **5 s**, solange das Popover offen ist oder ein eigener Auftrag läuft oder
   wartet; sonst **60 s**. Beides in den Einstellungen wählbar (5/10/30 s und
   30/60/300 s). `meshbuild top` fragt alle 2 s; die App braucht weniger.
-- Nie zwei Abfragen gleichzeitig. Öffnen des Popovers stößt sofort eine an, wenn die
-  letzte älter als der kurze Takt ist.
+- Nie zwei Abfragen gleichzeitig. Wird während einer Abfrage eine neue verlangt
+  (Aktualisieren, Abbrechen), folgt genau eine weitere. Öffnen des Popovers stößt sofort
+  eine an.
 - **Rechner weg:** letzte Werte bleiben grau mit „weg seit …“, nie eine leere Zeile.
 - **`meshbuild` fehlt oder scheitert:** Symbol grau, im Popover ein Hinweis mit dem
   Grund; letzte Werte bleiben.
