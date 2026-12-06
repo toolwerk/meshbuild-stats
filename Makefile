@@ -5,7 +5,7 @@ BUILD_DIR := build
 APP := $(BUILD_DIR)/Build/Products/Debug/Mesh Build Stats.app
 CORE := Packages/MeshBuildStatsCore
 
-.PHONY: project build test run demo screenshots probe clean
+.PHONY: project build test run demo screenshots probe install clean
 
 project:
 	xcodegen generate --quiet
@@ -43,6 +43,20 @@ screenshots: build
 # Eine echte Abfrage über meshbuild, Ergebnis als Text (nur Debug).
 probe: build
 	MESHBUILDSTATS_PROBE=1 "$(APP)/Contents/MacOS/Mesh Build Stats"
+
+# Release-Build (ohne Demo- und Prüfmodi) nach ~/Applications und starten. Signiert wie der
+# Debug-Build mit „Apple Development“, damit die Widgets Daten bekommen. Kein Notarisieren,
+# nur für diesen Mac.
+INSTALL_DIR ?= $(HOME)/Applications
+install: project
+	xcodebuild -project MeshBuildStats.xcodeproj -scheme MeshBuildStats -configuration Release \
+		-derivedDataPath $(BUILD_DIR) -quiet build $(DEBUG_SIGNING)
+	-pkill -x "Mesh Build Stats"
+	@while pgrep -qx "Mesh Build Stats"; do sleep 0.2; done
+	mkdir -p "$(INSTALL_DIR)"
+	rm -rf "$(INSTALL_DIR)/Mesh Build Stats.app"
+	cp -R "$(BUILD_DIR)/Build/Products/Release/Mesh Build Stats.app" "$(INSTALL_DIR)/"
+	open "$(INSTALL_DIR)/Mesh Build Stats.app"
 
 clean:
 	rm -rf $(BUILD_DIR) MeshBuildStats.xcodeproj

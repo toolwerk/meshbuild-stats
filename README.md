@@ -68,6 +68,7 @@ Spezifikation: [SPEC.md](SPEC.md)
 ## Bauen
 
 ```bash
+make install    # Release-Build nach ~/Applications und starten
 make build      # Debug-Build nach build/
 make run        # bauen und starten
 make test       # Tests des Kerns (swift test) und App-Build
@@ -92,7 +93,9 @@ Widgets Daten (App Group `<Team-ID>.de.toolwerk.MeshBuildStats`).
 - Nie: `approve`, `update`, `hostlist`, `host`, `init`. Befehle, die Touch ID brauchen,
   zeigt die App nur zum Kopieren.
 
+Test von Hand: [docs/testen.md](docs/testen.md).
+
 ## Deploy
 
-Noch kein Release-Weg; geplant wie bei Token Stats (Developer ID, Notarisierung,
+`make install` für diesen Mac. Noch kein Release-Weg zum Weitergeben; geplant wie bei Token Stats (Developer ID, Notarisierung,
 Sparkle).
