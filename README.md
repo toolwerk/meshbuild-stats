@@ -10,6 +10,19 @@ Die App spricht mit keinem Baurechner selbst. Sie liest, was das installierte
 Konzept und Mockups: https://claude.ai/artifact/SHz2WFT83GcASgvMhcgNEb ·
 Spezifikation: [SPEC.md](SPEC.md)
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="screenshots/jobs-dark.png">
+    <img src="screenshots/jobs-light.png" width="372" alt="Popover Aufträge mit Takt-Marke">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="screenshots/hosts-dark.png">
+    <img src="screenshots/hosts-light.png" width="372" alt="Popover Rechner mit Plätzen, Last und Hinweisen">
+  </picture>
+</p>
+
+<sub>Alle Werte in den Bildern sind Demo-Werte.</sub>
+
 ## Funktionen
 
 - **Symbol in der Menüleiste** in Zustandsfarbe: grün frei, blau eigener Auftrag läuft,
@@ -38,6 +51,8 @@ make build      # Debug-Build nach build/
 make run        # bauen und starten
 make test       # Tests des Kerns (swift test) und App-Build
 make demo       # mit Demo-Daten starten, ohne meshbuild (nur Debug)
+make probe      # eine echte Abfrage, Stand als Text (nur Debug)
+make screenshots # README-Bilder aus Demo-Daten
 ```
 
 Debug-Builds signiert das Makefile mit einem „Apple Development“-Zertifikat aus dem

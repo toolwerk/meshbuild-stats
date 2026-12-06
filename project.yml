@@ -1,0 +1,57 @@
+name: MeshBuildStats
+options:
+  bundleIdPrefix: de.toolwerk
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+packages:
+  # Gemeinsamer Kern von App und Widget-Erweiterung (SPEC §10).
+  MeshBuildStatsCore:
+    path: Packages/MeshBuildStatsCore
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: YES
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "$(MARKETING_VERSION)"
+    # App Group für die Widgets, mit Team-ID-Präfix wie bei Token Stats: macOS lässt nur
+    # Apps desselben Teams an den Container.
+    APP_GROUP: "$(DEVELOPMENT_TEAM).de.toolwerk.MeshBuildStats"
+
+targets:
+  MeshBuildStats:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources/MeshBuildStats
+    dependencies:
+      - package: MeshBuildStatsCore
+    # Ohne Sandbox: die App startet `meshbuild` und liest ~/.meshbuild.
+    entitlements:
+      path: Config/MeshBuildStats.entitlements
+      properties:
+        com.apple.security.application-groups: ["$(APP_GROUP)"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.toolwerk.MeshBuildStats
+        PRODUCT_NAME: Mesh Build Stats
+        PRODUCT_MODULE_NAME: MeshBuildStats
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Config/Info.plist
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Mesh Build Stats
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
+        INFOPLIST_KEY_NSHumanReadableCopyright: ""
+        ENABLE_APP_SANDBOX: NO
+
+schemes:
+  MeshBuildStats:
+    build:
+      targets:
+        MeshBuildStats: all
