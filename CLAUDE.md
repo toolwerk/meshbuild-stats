@@ -27,6 +27,10 @@ Verbindliche Beschreibung mit Begründungen: [SPEC.md](SPEC.md). Vor Änderungen
   deshalb `PopoverScroll`, das offscreen (`staticRendering`) ohne Scrollen zeichnet.
 - Braucht ein installiertes `meshbuild` (`~/.cargo/bin`, siehe `meshbuild-cli`).
 
+Widgets: nur mit Team-Signatur (das Makefile nimmt ein „Apple Development“-Zertifikat).
+Die App schreibt `widgets.json` nach `~/Library/Group Containers/<Team-ID>.de.toolwerk.MeshBuildStats/`;
+die Erweiterung liest nur diese Datei.
+
 ## Deploy
 
 - Noch kein Release-Weg. Bis dahin `make build` und die App aus `build/` starten.

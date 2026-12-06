@@ -2,7 +2,7 @@ import MeshBuildStatsCore
 import SwiftUI
 
 enum PopoverPage: Hashable {
-    case jobs, hosts
+    case jobs, hosts, history
 }
 
 /// Popover, 372 pt breit: Kopf mit Seitenwahl · Seite · Fußzeile (SPEC §4).
@@ -10,6 +10,8 @@ struct PopoverView: View {
     let store: MeshStore
     let actions: PopoverActions
     @State private var page: PopoverPage
+    @AppStorage("historyPeriod") private var historyPeriod: HistoryPeriod = .week
+    @State private var csvCopied = false
 
     static let width: CGFloat = 372
     static let inset: CGFloat = 14
@@ -38,6 +40,7 @@ struct PopoverView: View {
                 switch page {
                 case .jobs: JobsPage(store: store, actions: actions)
                 case .hosts: HostsPage(store: store)
+                case .history: HistoryPage(store: store, period: $historyPeriod)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -56,7 +59,7 @@ struct PopoverView: View {
                 .foregroundStyle(Indicator.of(store.snapshot, unseenFailure: store.unseenFailure).color)
             Text("Mesh Build").font(.system(size: 13.5, weight: .bold))
             Spacer()
-            PageSwitch(pages: [(.jobs, "Aufträge"), (.hosts, "Rechner")], selection: $page)
+            PageSwitch(pages: [(.jobs, "Aufträge"), (.hosts, "Rechner"), (.history, "Verlauf")], selection: $page)
         }
         .padding(.horizontal, Self.inset)
         .padding(.top, 12)
@@ -72,6 +75,12 @@ struct PopoverView: View {
                     .lineLimit(1)
             }
             Spacer()
+            if page == .history {
+                FramedButton(action: copyCSV) {
+                    Text(csvCopied ? "Kopiert" : "CSV kopieren")
+                }
+                .help("Läufe des Zeitraums als CSV in die Zwischenablage")
+            }
             FramedButton(action: { store.poke() }) {
                 Image(systemName: "arrow.clockwise")
                     .rotationEffect(.degrees(store.isRefreshing ? 180 : 0))
@@ -87,7 +96,14 @@ struct PopoverView: View {
         .padding(.vertical, 9)
     }
 
+    private func copyCSV() {
+        copyToPasteboard(store.csv(historyPeriod))
+        csvCopied = true
+    }
+
     private func footerText(now: Date) -> String {
+        // Auf „Verlauf“ braucht die Fußzeile den Platz für „CSV kopieren“.
+        if page == .history { return "" }
         guard let snapshot = store.snapshot else {
             return store.cli == nil ? "meshbuild fehlt" : "frage ab …"
         }

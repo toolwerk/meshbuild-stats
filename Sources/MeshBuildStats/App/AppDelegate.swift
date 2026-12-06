@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private let isDemo: Bool
     private lazy var store = MeshStore(settings: settings, historyPath: isDemo ? nil : MeshStore.defaultHistoryPath())
     private lazy var notifier = Notifier(settings: settings)
+    private lazy var widgets = WidgetBridge(store: store)
 
     private var statusItem: NSStatusItem!
     private let popover = NSPopover()
@@ -65,12 +66,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         }
         notifier.start()
         store.start()
+        widgets.start()
     }
 
-    /// `meshbuildstats://jobs` bzw. `…://hosts` aus einem Widget.
+    /// `meshbuildstats://jobs`, `…://hosts` oder `…://history` aus einem Widget.
     func application(_ application: NSApplication, open urls: [URL]) {
-        guard let url = urls.first(where: { $0.scheme == "meshbuildstats" }) else { return }
-        showPopover(page: url.host() == "hosts" ? .hosts : .jobs)
+        guard let url = urls.first(where: { $0.scheme == WidgetLink.scheme }) else { return }
+        let page: PopoverPage = switch url.host() {
+        case "hosts": .hosts
+        case "history": .history
+        default: .jobs
+        }
+        showPopover(page: page)
     }
 
     // MARK: Symbol
