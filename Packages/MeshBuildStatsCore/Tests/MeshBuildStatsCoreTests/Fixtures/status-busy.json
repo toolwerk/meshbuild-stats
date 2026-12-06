@@ -1,0 +1,6 @@
+{"version":"0.1.0 (901bbd8)","hosts":[
+{"name":"pi-4","queue":{"slots":{"total":1,"free":0},"cores_per_job":4,"load_1m":3.8,"max_load":4.0,"ram_free_gb":5,"min_free_ram_gb":3,"short_of_disk":false,"drained":false,"jobs":[{"job":"1796592302-00004","label":"check","project":"meshbuild-cli","state":"running","waiting":null,"exit":null,"secs":32,"usage":{"cpu_ms":91000,"ram_bytes":2147483648}}],"version":"0.1.0 (8a1c2f0)","cpus":4,"disk_free_gb":210}},
+{"name":"pi-2","queue":{"slots":{"total":1,"free":0},"cores_per_job":4,"load_1m":3.5,"max_load":4.0,"ram_free_gb":4,"min_free_ram_gb":3,"jobs":[{"job":"1796592400-00007","label":"check","project":"torromail","state":"queued","waiting":"all slots busy","exit":null,"secs":12}],"version":"0.1.0 (901bbd8)"}},
+{"name":"pi-3","queue":{"slots":{"total":1,"free":1},"cores_per_job":4,"load_1m":0.2,"max_load":4.0,"ram_free_gb":7,"min_free_ram_gb":3,"short_of_disk":true,"drained":true,"jobs":[{"job":"1796590000-00001","label":"check","project":"meshbuild-cli","state":"done","waiting":null,"exit":101}],"version":"0.1.0 (901bbd8)","cpus":4,"disk_free_gb":18}},
+{"name":"pi-1","error":"pi-1: ssh: connect to host 192.168.178.81 port 22: Operation timed out"}
+]}
