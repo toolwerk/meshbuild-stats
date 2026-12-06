@@ -21,6 +21,8 @@ final class MeshStore {
     private(set) var resultFolders: [String: URL] = [:]
     /// Ändert sich, wenn neue Läufe im Verlauf stehen (für die Seite „Verlauf“).
     private(set) var historyRevision = 0
+    /// Ältester Eintrag im Verlauf, für „aufgezeichnet seit“.
+    private(set) var recordedSince: Date?
     private(set) var isDemo = false
 
     var popoverOpen = false {
@@ -69,6 +71,7 @@ final class MeshStore {
 
     func start() {
         cli = MeshBuildCLI.locate()
+        recordedSince = try? history?.firstRecord()
         poke()
     }
 
@@ -172,7 +175,10 @@ final class MeshStore {
         } catch {
             NSLog("Mesh Build Stats: \(error)")
         }
-        if !update.runs.isEmpty { historyRevision += 1 }
+        if !update.runs.isEmpty {
+            historyRevision += 1
+            if recordedSince == nil { recordedSince = try? history?.firstRecord() }
+        }
         for case .finished(let record) in update.events {
             // Selbst abgebrochen: endet mit 125, ist aber kein Scheitern.
             if released.remove(record.id) != nil { continue }
@@ -239,6 +245,24 @@ final class MeshStore {
     private func loadRecentRuns(now: Date) {
         let runs = (try? history?.runs(since: now.addingTimeInterval(-6 * 3600))) ?? []
         recentRuns = Dictionary(runs.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
+    }
+
+    // MARK: Verlauf (SPEC §4.3)
+
+    func summary(_ period: HistoryPeriod, now: Date = .now, calendar: Calendar = .current) -> HistorySummary? {
+        _ = historyRevision
+        guard let history else { return nil }
+        let start = period.start(now: now, calendar: calendar)
+        let runs = (try? history.runs(since: start)) ?? []
+        let slots = (try? history.slots(sinceDay: JobTracker.dayKey(start, calendar: calendar))) ?? []
+        return HistorySummary.make(runs: runs, slots: slots, period: period, now: now, calendar: calendar,
+                                   recordedSince: try? history.firstRecord())
+    }
+
+    func csv(_ period: HistoryPeriod, now: Date = .now, calendar: Calendar = .current) -> String {
+        let start = period.start(now: now, calendar: calendar)
+        let runs = ((try? history?.runs(since: start)) ?? []).filter(\.isFinished)
+        return HistoryCSV.make(runs)
     }
 
     // MARK: ~/.meshbuild lesen
@@ -341,6 +365,7 @@ final class MeshStore {
         cliVersion = "meshbuild \(DemoData.cliVersion)"
         unseenFailure = false
         historyRevision += 1
+        recordedSince = try? history?.firstRecord()
         loadDurations(for: snapshot!)
         loadRecentRuns(now: now)
     }

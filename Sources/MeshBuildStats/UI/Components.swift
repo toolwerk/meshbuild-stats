@@ -145,6 +145,8 @@ struct FramedButton<Label: View>: View {
         Button(action: action) {
             label()
                 .font(.system(size: 11.5))
+                .lineLimit(1)
+                .fixedSize()
                 .padding(.horizontal, 8)
                 .frame(minWidth: 26, minHeight: 26)
                 .background(RoundedRectangle(cornerRadius: 6).fill(Color(nsColor: .controlBackgroundColor)))

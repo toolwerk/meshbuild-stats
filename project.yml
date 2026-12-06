@@ -32,6 +32,7 @@ targets:
       - path: Sources/MeshBuildStats
     dependencies:
       - package: MeshBuildStatsCore
+      - target: MeshBuildStatsWidgets
     # Ohne Sandbox: die App startet `meshbuild` und liest ~/.meshbuild.
     entitlements:
       path: Config/MeshBuildStats.entitlements
@@ -49,6 +50,30 @@ targets:
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
         INFOPLIST_KEY_NSHumanReadableCopyright: ""
         ENABLE_APP_SANDBOX: NO
+
+  # WidgetKit-Erweiterung: immer in der Sandbox, liest nur widgets.json aus der App Group.
+  MeshBuildStatsWidgets:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Sources/MeshBuildStatsWidgets
+    dependencies:
+      - package: MeshBuildStatsCore
+    entitlements:
+      path: Config/MeshBuildStatsWidgets.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups: ["$(APP_GROUP)"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.toolwerk.MeshBuildStats.Widgets
+        PRODUCT_NAME: MeshBuildStatsWidgets
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Config/Widgets-Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Mesh Build Stats
+        INFOPLIST_KEY_NSHumanReadableCopyright: ""
+        ENABLE_APP_SANDBOX: YES
+        SKIP_INSTALL: YES
 
 schemes:
   MeshBuildStats:

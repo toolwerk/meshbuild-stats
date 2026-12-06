@@ -21,6 +21,27 @@ Spezifikation: [SPEC.md](SPEC.md)
   </picture>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="screenshots/history-dark.png">
+    <img src="screenshots/history-light.png" width="372" alt="Popover Verlauf mit Säulen je Tag, Belegung je Rechner und Median je Auftrag">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="screenshots/widgets-dark.png">
+    <img src="screenshots/widgets-light.png" width="560" alt="Widgets Plätze und Verlauf">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="screenshots/menubar-dark.png">
+    <img src="screenshots/menubar-light.png" width="350" alt="Menüleisten-Symbol in drei Modi">
+  </picture>
+</p>
+
 <sub>Alle Werte in den Bildern sind Demo-Werte.</sub>
 
 ## Funktionen

@@ -33,10 +33,28 @@ struct Screenshots {
         }
     }
 
-    static var pages: [(String, PopoverPage)] { [("jobs", .jobs), ("hosts", .hosts)] }
+    static var pages: [(String, PopoverPage)] { [("jobs", .jobs), ("hosts", .hosts), ("history", .history)] }
 
-    /// Weitere Bilder (Widgets), von späteren Fassungen ergänzt.
-    func extraViews() -> [(String, AnyView)] { [] }
+    /// Die beiden Widgets mit denselben Demo-Werten.
+    func extraViews() -> [(String, AnyView)] {
+        let snapshot = DemoData.widgetSnapshot()
+        func tile(_ content: some View, width: CGFloat) -> some View {
+            content
+                .padding(14)
+                .frame(width: width, height: 158)
+                .background(RoundedRectangle(cornerRadius: 20).fill(Color(nsColor: .windowBackgroundColor)))
+                .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(.separator))
+        }
+        let view = HStack(spacing: 16) {
+            tile(SlotsWidgetView(snapshot: snapshot), width: 158)
+            tile(HistoryWidgetView(snapshot: snapshot), width: 338)
+        }
+        .padding(20)
+        .background(Color(nsColor: .underPageBackgroundColor))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .padding(1)
+        return [("widgets", AnyView(view))]
+    }
 
     private func card(_ content: some View) -> some View {
         content
