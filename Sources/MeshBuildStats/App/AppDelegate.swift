@@ -36,12 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         }
         // Eine echte Abfrage, Ergebnis auf stdout, dann Ende (`make probe`).
         if ProcessInfo.processInfo.environment["MESHBUILDSTATS_PROBE"] != nil {
-            Task {
-                store.start()
-                while store.snapshot == nil && store.error == nil { try? await Task.sleep(for: .milliseconds(100)) }
-                print(Probe.describe(store))
-                exit(store.error == nil ? 0 : 1)
-            }
+            Task { await Probe.run(store) }
             return
         }
         #endif

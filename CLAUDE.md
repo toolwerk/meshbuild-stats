@@ -21,7 +21,9 @@ Verbindliche Beschreibung mit Begründungen: [SPEC.md](SPEC.md). Vor Änderungen
 - Demo ohne echte Rechner (nur Debug): `make demo` (setzt `MESHBUILDSTATS_DEMO=1`,
   Verlauf nur im Speicher).
 - `make probe`: eine echte Abfrage über `meshbuild`, Stand als Text (nur Debug). Schnellster
-  Test gegen die echten Rechner, ohne Popover.
+  Test gegen die echten Rechner, ohne Popover. Länger beobachten: `MESHBUILDSTATS_PROBE=1
+  MESHBUILDSTATS_PROBE_SECONDS=120` vor das Programm in `build/…/MacOS/` setzen; dazu
+  `MESHBUILDSTATS_PROBE_RELEASE=<rechner>:<job>` bricht einen losgelösten Auftrag über die App ab.
 - `make screenshots`: Popover, Menüleiste (und Widgets) als PNG nach `screenshots/`, nur
   Demo-Werte, Hell und Dunkel. ImageRenderer zeichnet keine ScrollView; Seiten nutzen
   deshalb `PopoverScroll`, das offscreen (`staticRendering`) ohne Scrollen zeichnet.
@@ -33,7 +35,9 @@ die Erweiterung liest nur diese Datei.
 
 ## Deploy
 
-- Noch kein Release-Weg. Bis dahin `make build` und die App aus `build/` starten.
+- `make install`: Release-Build mit Apple-Development-Signatur nach `~/Applications`, startet ihn.
+  Noch kein Weg zum Weitergeben (Developer ID, Notarisierung, Sparkle fehlen).
+- Checkliste für den Test von Hand: `docs/testen.md`.
 
 ## Besonderheiten
 
