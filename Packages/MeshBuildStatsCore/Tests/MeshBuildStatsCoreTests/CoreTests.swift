@@ -9,6 +9,18 @@ func fixture(_ name: String) throws -> Data {
 
 let t0 = Date(timeIntervalSince1970: 1_796_592_500)
 
+@Suite struct StartPageTests {
+    @Test func automaticFollowsOwnJobs() {
+        #expect(StartPage.automatic.resolve(hasOwnJobs: true) == .jobs)
+        #expect(StartPage.automatic.resolve(hasOwnJobs: false) == .hosts)
+    }
+
+    @Test(arguments: [StartPage.jobs, .hosts, .history], [true, false])
+    func fixedPageIgnoresOwnJobs(page: StartPage, hasOwnJobs: Bool) {
+        #expect(page.resolve(hasOwnJobs: hasOwnJobs) == page)
+    }
+}
+
 @Suite struct ParserTests {
     @Test func realStatusAll() throws {
         let status = try MeshJSON.statusAll(try fixture("status-all"))
