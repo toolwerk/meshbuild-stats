@@ -12,8 +12,9 @@ packages:
   # Updates in der App (SPEC §11), einzige fremde Abhängigkeit, nur in der App selbst.
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
-    # Fest, wie die Actions: Sparkle bekommt beim Release den Update-Schlüssel.
-    exactVersion: "2.10.1"
+    # Fest auf den Commit von 2.10.1, wie die Actions: Sparkle bekommt beim Release den
+    # Update-Schlüssel.
+    revision: ab7d71291238df6e0492143b120c9b696a35f603
 
 settings:
   base:
