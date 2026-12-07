@@ -10,7 +10,6 @@ Menüleisten-App für macOS, die zeigt, welche Mesh-Build-Baurechner frei sind, 
 eigenen Aufträge laufen und wann sie fertig sind, dazu einen Verlauf. Gebaut nach dem
 Muster von Token Stats (`~/dev/token-stats`).
 
-Konzept und Mockups: https://claude.ai/artifact/SHz2WFT83GcASgvMhcgNEb
 Verbindliche Beschreibung mit Begründungen: [SPEC.md](SPEC.md). Vor Änderungen lesen.
 
 ## Setup & Start

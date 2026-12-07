@@ -11,8 +11,6 @@ Vorbild ist Token Stats (`~/dev/token-stats`, SPEC.md dort). Aufbau, Popover-Ma√
 Fu√üzeile und Einstellungsfenster folgen ihm, damit beide Apps nebeneinander gleich
 wirken.
 
-Konzept und Mockups: https://claude.ai/artifact/SHz2WFT83GcASgvMhcgNEb
-
 Nicht-Ziele: keine Verwaltung von Rechnern, Grenzen, Freigaben oder Versionen; kein
 eigener Zugang zu Baurechnern; keine Cloud, kein Konto, keine Telemetrie.
 
