@@ -16,7 +16,7 @@ Stand 2026-12-06. Was automatisch geprüft ist, steht unten; der Rest braucht ei
    - Erwartung: grün, wenn nichts läuft; Tooltip „Mesh Build: 6 von 6 Plätzen frei“
 2. **Rechner**
    - Wo: Klick aufs Symbol, Seite „Rechner“
-   - Erwartung: pi-1 bis pi-4, build-neudet-lin-01 und dieser Mac mit Plätzen und Last; keine Chips, solange alles in Ordnung ist
+   - Erwartung: alle Baurechner aus der Rechnerliste und dieser Mac mit Plätzen und Last; keine Chips, solange alles in Ordnung ist
 3. **Laufender Auftrag**
    - Wo: `meshbuild check --host pi-4` starten, Popover öffnen
    - Erwartung: Symbol blau, Popover öffnet auf „Aufträge“, Laufzeit zählt jede Sekunde; mit drei grünen Läufen davor ein Balken mit Marke und „üblich 1:46“
