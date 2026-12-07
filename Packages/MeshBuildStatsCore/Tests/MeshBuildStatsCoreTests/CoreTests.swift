@@ -57,6 +57,21 @@ let t0 = Date(timeIntervalSince1970: 1_796_592_500)
         #expect(found.text == "Version 0.2.1 ist verfügbar.")
         #expect(found.button == "Ansehen")
     }
+
+    @Test func foundNeverReplacesReady() {
+        let ready = UpdateNotice(version: "0.2.1", readyToInstall: true)
+        #expect(UpdateNotice.found("0.2.2", current: ready) == ready)
+        #expect(UpdateNotice.found("0.2.2", current: nil) == UpdateNotice(version: "0.2.2", readyToInstall: false))
+        let available = UpdateNotice(version: "0.2.1", readyToInstall: false)
+        #expect(UpdateNotice.found("0.2.2", current: available)?.version == "0.2.2")
+    }
+
+    @Test func seenKeepsOnlyReady() {
+        let ready = UpdateNotice(version: "0.2.1", readyToInstall: true)
+        #expect(UpdateNotice.seen(current: ready) == ready)
+        #expect(UpdateNotice.seen(current: UpdateNotice(version: "0.2.1", readyToInstall: false)) == nil)
+        #expect(UpdateNotice.seen(current: nil) == nil)
+    }
 }
 
 @Suite struct ParserTests {

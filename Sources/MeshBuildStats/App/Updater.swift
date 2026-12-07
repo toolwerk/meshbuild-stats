@@ -69,15 +69,14 @@ final class UpdaterController {
         notice = UpdateNotice(version: version, readyToInstall: true)
     }
 
-    /// Planmäßig gefunden, Sparkle überlässt uns den Hinweis. Ein geladenes Update bleibt.
+    /// Planmäßig gefunden, Sparkle überlässt uns den Hinweis.
     fileprivate func found(version: String) {
-        guard notice?.readyToInstall != true else { return }
-        notice = UpdateNotice(version: version, readyToInstall: false)
+        notice = UpdateNotice.found(version, current: notice)
     }
 
-    /// Gesehen oder Sitzung zu Ende: Nur „verfügbar“ verschwindet, „bereit“ bleibt.
+    /// Gesehen oder Sitzung zu Ende.
     fileprivate func seen() {
-        if notice?.readyToInstall != true { notice = nil }
+        notice = UpdateNotice.seen(current: notice)
     }
 }
 

@@ -17,6 +17,16 @@ public struct UpdateNotice: Equatable, Sendable {
     }
 
     public var button: String { readyToInstall ? "Jetzt neu starten" : "Ansehen" }
+
+    /// Planmäßig gefunden: „verfügbar“, außer ein geladenes Update wartet schon.
+    public static func found(_ version: String, current: UpdateNotice?) -> UpdateNotice? {
+        current?.readyToInstall == true ? current : UpdateNotice(version: version, readyToInstall: false)
+    }
+
+    /// Gesehen oder Sitzung zu Ende: Nur „verfügbar“ verschwindet, „bereit“ bleibt.
+    public static func seen(current: UpdateNotice?) -> UpdateNotice? {
+        current?.readyToInstall == true ? current : nil
+    }
 }
 
 /// Ob Sparkle in diesem Bundle laufen darf (SPEC §7). Nur ein veröffentlichter Build hat
