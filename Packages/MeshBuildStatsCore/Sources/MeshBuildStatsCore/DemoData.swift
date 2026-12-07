@@ -9,7 +9,7 @@ public enum DemoData {
         let arrival = Int(now.timeIntervalSince1970)
         func id(_ ago: Int, _ n: Int) -> String { String(format: "%d-%05d", arrival - ago, n) }
         let hosts: [HostAnswer] = [
-            .queue(name: "build-neudet-lin-01", queue: QueueStatus(
+            .queue(name: "build-lin-01", queue: QueueStatus(
                 slots: .init(total: 1, free: 0), coresPerJob: 32, load1m: 9.6, maxLoad: 32,
                 ramFreeGB: 72, minFreeRamGB: 3,
                 jobs: [JobInfo(job: id(468, 2), label: "test", project: "energieausweis-web", state: .running, secs: 468)],
@@ -38,7 +38,7 @@ public enum DemoData {
             previous: nil, status: StatusAll(version: cliVersion, hosts: hosts),
             local: .queue(QueueStatus(slots: .init(total: 1, free: 1), coresPerJob: 8, load1m: 3.1, maxLoad: 12,
                                       ramFreeGB: 40, minFreeRamGB: 4, version: cliVersion, cpus: 16)),
-            detached: [DetachedNote(host: "build-neudet-lin-01", job: id(468, 2), label: "test", since: arrival - 468)],
+            detached: [DetachedNote(host: "build-lin-01", job: id(468, 2), label: "test", since: arrival - 468)],
             now: now)
         snapshot.fetchedAt = now.addingTimeInterval(-4)
         return snapshot
@@ -54,7 +54,7 @@ public enum DemoData {
         let failedEvery = 7
         var n = 0
         let today = calendar.startOfDay(for: now)
-        let hosts = ["build-neudet-lin-01", "pi-1", "pi-2", "pi-3", "pi-4"]
+        let hosts = ["build-lin-01", "pi-1", "pi-2", "pi-3", "pi-4"]
         for (offset, count) in perDay.enumerated() {
             let dayStart = calendar.date(byAdding: .day, value: -(perDay.count - 1 - offset), to: today)!
             for i in 0..<count {
