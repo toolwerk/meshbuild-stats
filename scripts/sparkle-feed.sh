@@ -21,7 +21,13 @@ dmg="${1:-}" version="${2:-}" build="${3:-}"
 dmg="$(cd "$(dirname "$dmg")" && pwd)/$(basename "$dmg")"
 cd "$(dirname "$0")/.."
 
-repo_url="https://github.com/toolwerk/meshbuild-stats"
+# Feed-Adresse und Mindestversion aus derselben Quelle wie die App, damit nichts auseinanderläuft.
+feed_url="$(plutil -extract SUFeedURL raw -o - Config/Info.plist)" || fail "SUFeedURL fehlt in Config/Info.plist"
+[[ "$feed_url" =~ ^(https://github\.com/[^/]+/[^/]+)/releases/download/updates/appcast\.xml$ ]] \
+    || fail "SUFeedURL zeigt nicht auf das Release updates: $feed_url"
+repo_url="${BASH_REMATCH[1]}"
+min_system="$(sed -n 's/^ *MACOSX_DEPLOYMENT_TARGET: "\(.*\)"$/\1/p' project.yml | head -1)"
+[[ "$min_system" =~ ^[0-9]+\.[0-9]+$ ]] || fail "MACOSX_DEPLOYMENT_TARGET in project.yml fehlt: '$min_system'"
 # Sparkle kommt als Swift-Paket; seine Werkzeuge liegen in den Paket-Artefakten des
 # Release-Builds oder eines lokalen Builds.
 sign_update=$(find build/release/SourcePackages/artifacts build/SourcePackages/artifacts \
@@ -57,7 +63,7 @@ cat >"$appcast" <<EOF
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
   <channel>
     <title>Mesh Build Stats</title>
-    <link>$repo_url/releases/download/updates/appcast.xml</link>
+    <link>$feed_url</link>
     <description>Signierte Versionen von Mesh Build Stats</description>
     <language>de</language>
     <item>
@@ -65,7 +71,7 @@ cat >"$appcast" <<EOF
       <pubDate>$pub_date</pubDate>
       <sparkle:version>$build</sparkle:version>
       <sparkle:shortVersionString>$version</sparkle:shortVersionString>
-      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:minimumSystemVersion>$min_system</sparkle:minimumSystemVersion>
       <sparkle:releaseNotesLink>$repo_url/releases/tag/$tag</sparkle:releaseNotesLink>
       <enclosure url="$repo_url/releases/download/$tag/$(basename "$dmg")" length="$length" type="application/octet-stream" sparkle:edSignature="$ed_signature"/>
     </item>
