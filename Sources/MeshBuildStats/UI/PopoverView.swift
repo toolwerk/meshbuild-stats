@@ -23,11 +23,17 @@ struct PopoverView: View {
         _page = State(initialValue: page ?? Self.startPage(store))
     }
 
-    /// „Aufträge“, wenn ein eigener Auftrag läuft, wartet oder in der letzten Stunde fertig
-    /// wurde; sonst „Rechner“ (SPEC §4).
+    /// Die Seite aus der Einstellung „Startseite“. „Automatisch“: „Aufträge“, wenn ein eigener
+    /// Auftrag läuft, wartet oder in der letzten Stunde fertig wurde; sonst „Rechner“ (SPEC §4).
     static func startPage(_ store: MeshStore, now: Date = .now) -> PopoverPage {
-        guard let snapshot = store.snapshot else { return .hosts }
-        return JobsPage.groups(snapshot, now: now) { store.recentRuns[$0.id]?.ended }.isEmpty ? .hosts : .jobs
+        let hasOwnJobs = store.snapshot.map { snapshot in
+            !JobsPage.groups(snapshot, now: now) { store.recentRuns[$0.id]?.ended }.isEmpty
+        } ?? false
+        return switch store.settings.startPage.resolve(hasOwnJobs: hasOwnJobs) {
+        case .jobs: .jobs
+        case .history: .history
+        case .hosts, .automatic: .hosts
+        }
     }
 
     var body: some View {

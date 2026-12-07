@@ -41,13 +41,16 @@ Stand 2026-12-06. Was automatisch geprüft ist, steht unten; der Rest braucht ei
 10. **Einstellungen**
     - Wo: „Einstellungen“ im Popover oder `⌘,`
     - Erwartung: Anzeige „Symbol + freie Plätze“ zeigt `6/6` in der Menüleiste; „meshbuild“ nennt `~/.cargo/bin/meshbuild` mit Version
-11. **Ohne Symbol**
+11. **Startseite**
+    - Wo: Einstellungen › Anzeige › Startseite „Verlauf“, Popover öffnen, dann „Fenster öffnen“; danach „Automatisch“, `meshbuild check --host pi-4` starten, Popover öffnen
+    - Erwartung: mit „Verlauf“ öffnen beide auf „Verlauf“, auch wenn ein eigener Auftrag läuft; mit „Automatisch“ öffnet das Popover auf „Aufträge“, ohne Auftrag in der letzten Stunde auf „Rechner“
+12. **Ohne Symbol**
     - Wo: ⌃⌥M drücken; danach Mesh Build Stats in Spotlight öffnen
     - Erwartung: ⌃⌥M öffnet und schließt die Übersicht (am Symbol, oder als Fenster, wenn das Symbol fehlt); Öffnen über Spotlight zeigt sie ebenso
-12. **Als Fenster**
+13. **Als Fenster**
     - Wo: Fenster-Knopf unten im Popover (neben Aktualisieren) oder Rechtsklick › „Fenster öffnen“
     - Erwartung: normales Fenster „Mesh Build Stats“ mit denselben drei Seiten, Größe frei ziehbar, Inhalt wächst mit; nach Schließen und erneutem Öffnen an derselben Stelle
-13. **Rechner weg**
+14. **Rechner weg**
     - Wo: optional, einen Pi vom Netz nehmen
     - Erwartung: grauer Punkt, Chip „weg seit …“, letzte Werte bleiben stehen, Symbol gelb
 

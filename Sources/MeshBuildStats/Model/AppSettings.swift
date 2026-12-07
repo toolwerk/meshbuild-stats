@@ -1,4 +1,5 @@
 import Foundation
+import MeshBuildStatsCore
 import Observation
 import ServiceManagement
 
@@ -17,6 +18,17 @@ enum MenuBarMode: String, CaseIterable, Identifiable {
     }
 }
 
+extension StartPage {
+    var label: String {
+        switch self {
+        case .automatic: "Automatisch"
+        case .jobs: "Aufträge"
+        case .hosts: "Rechner"
+        case .history: "Verlauf"
+        }
+    }
+}
+
 /// Einstellungen (SPEC §7), in UserDefaults.
 @MainActor
 @Observable
@@ -27,6 +39,7 @@ final class AppSettings {
     private let defaults: UserDefaults
 
     var menuBarMode: MenuBarMode { didSet { defaults.set(menuBarMode.rawValue, forKey: "menuBarMode") } }
+    var startPage: StartPage { didSet { defaults.set(startPage.rawValue, forKey: "startPage") } }
     var useStateColor: Bool { didSet { defaults.set(useStateColor, forKey: "useStateColor") } }
     var showLocal: Bool { didSet { defaults.set(showLocal, forKey: "showLocal") } }
     var notifyDone: Bool { didSet { defaults.set(notifyDone, forKey: "notifyDone") } }
@@ -56,6 +69,7 @@ final class AppSettings {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         menuBarMode = MenuBarMode(rawValue: defaults.string(forKey: "menuBarMode") ?? "") ?? .icon
+        startPage = StartPage(rawValue: defaults.string(forKey: "startPage") ?? "") ?? .automatic
         useStateColor = defaults.object(forKey: "useStateColor") as? Bool ?? true
         showLocal = defaults.object(forKey: "showLocal") as? Bool ?? true
         notifyDone = defaults.object(forKey: "notifyDone") as? Bool ?? true

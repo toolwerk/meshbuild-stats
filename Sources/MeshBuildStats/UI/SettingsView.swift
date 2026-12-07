@@ -13,6 +13,9 @@ struct SettingsView: View {
                 Picker("Menüleiste", selection: $settings.menuBarMode) {
                     ForEach(MenuBarMode.allCases) { Text($0.label).tag($0) }
                 }
+                Picker("Startseite", selection: $settings.startPage) {
+                    ForEach(StartPage.allCases, id: \.self) { Text($0.label).tag($0) }
+                }
                 Toggle("Zustandsfarbe im Symbol", isOn: $settings.useStateColor)
                 Toggle("Dieser Mac in der Rechnerliste", isOn: $settings.showLocal)
                 Toggle("Bei Anmeldung starten", isOn: Binding(

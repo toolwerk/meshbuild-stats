@@ -126,9 +126,13 @@ Fenster (§4).
 Breite 372 pt wie Token Stats. Kopf: Symbol · „Mesh Build“ · Kapsel-Umschalter
 `Aufträge · Rechner · Verlauf`.
 
-**Startseite:** „Aufträge“, wenn ein eigener Auftrag läuft, wartet oder in der letzten
-Stunde fertig wurde; sonst „Rechner“. Die Auswahl wird nicht gemerkt. Grund: Wer einen
-Build gestartet hat, will ihn sehen; sonst ist die Frage „wo ist Platz“.
+**Startseite:** einstellbar (§7), Standard „Automatisch“: „Aufträge“, wenn ein eigener
+Auftrag läuft, wartet oder in der letzten Stunde fertig wurde; sonst „Rechner“. Grund: Wer
+einen Build gestartet hat, will ihn sehen; sonst ist die Frage „wo ist Platz“. Eine feste
+Wahl (Aufträge, Rechner, Verlauf) geht immer vor, für Popover und Fenster, auch über ⌃⌥M
+und erneutes Öffnen der App; sie gilt ab dem nächsten Öffnen, ein offenes Fenster springt
+nicht um. Ausnahmen: Ein Klick auf eine Mitteilung öffnet „Aufträge“, ein Widget seine
+Seite. Die zuletzt im Kopf gewählte Seite wird nicht gemerkt.
 
 **Als Fenster** (wie das Hauptfenster von Amiscara Deck): dieselbe Ansicht in einem
 normalen Fenster, frei in Größe (ab 372 pt breit) und Lage, die macOS sich merkt. Öffnen
@@ -232,8 +236,9 @@ SQLite unter `~/Library/Application Support/MeshBuildStats/history.sqlite`.
 
 Eigenes Fenster wie bei Token Stats.
 
-- **Anzeige:** Menüleiste (Modus) · Zustandsfarbe im Symbol · Dieser Mac in der
-  Rechnerliste · Bei Anmeldung starten · Übersicht mit ⌃⌥M öffnen.
+- **Anzeige:** Menüleiste (Modus) · Startseite (Automatisch, Aufträge, Rechner, Verlauf;
+  §4) · Zustandsfarbe im Symbol · Dieser Mac in der Rechnerliste · Bei Anmeldung starten ·
+  Übersicht mit ⌃⌥M öffnen.
 - **Mitteilungen:** Fertig · Gescheitert · Rechner.
 - **Aktualisierung:** Takt aktiv · Takt ruhig · gefundenes `meshbuild` mit Version.
 
