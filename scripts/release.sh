@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Baut die App für die Weitergabe: Release, mit Developer ID signiert, als DMG, von Apple
-# notarisiert, Ticket angeheftet. Läuft im Workflow release.yml und lokal (`make release`).
+# Baut die App für die Weitergabe: Release, mit Developer ID signiert, von Apple notarisiert,
+# Ticket an App und DMG angeheftet. Läuft im Workflow release.yml und lokal (`make release`).
 #
 # Notarisierung, eins von beiden:
 #   APPLE_API_KEY_PATH, APPLE_API_KEY_ID, APPLE_API_ISSUER_ID   App Store Connect API (CI)
@@ -43,18 +43,9 @@ if codesign -d --entitlements - "$APP" 2>/dev/null | grep -q "get-task-allow"; t
     fail "App trägt com.apple.security.get-task-allow"
 fi
 
-# DMG mit Verknüpfung auf /Programme zum Hineinziehen.
-stage="$(mktemp -d)"
-trap 'rm -rf "$stage"' EXIT
-ditto "$APP" "$stage/Mesh Build Stats.app"
-ln -s /Applications "$stage/Applications"
-rm -f "$dmg"
-hdiutil create -quiet -volname "Mesh Build Stats" -srcfolder "$stage" -fs HFS+ -format UDZO -ov "$dmg"
-codesign --sign "$IDENTITY" --timestamp "$dmg"
-
-if [[ "${SKIP_NOTARIZE:-}" == "1" ]]; then
-    echo "Nicht notarisiert (SKIP_NOTARIZE=1): $dmg"
-else
+# Zugangsdaten für notarytool; leer bei SKIP_NOTARIZE=1.
+auth=()
+if [[ "${SKIP_NOTARIZE:-}" != "1" ]]; then
     if [[ -n "${APPLE_API_KEY_PATH:-}" ]]; then
         [[ -n "${APPLE_API_KEY_ID:-}" && -n "${APPLE_API_ISSUER_ID:-}" ]] || fail "APPLE_API_KEY_ID oder APPLE_API_ISSUER_ID fehlt"
         auth=(--key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER_ID")
@@ -63,7 +54,48 @@ else
     else
         fail "Keine Zugangsdaten für notarytool (APPLE_API_KEY_* oder NOTARY_PROFILE), oder SKIP_NOTARIZE=1"
     fi
-    xcrun notarytool submit "$dmg" "${auth[@]}" --wait --timeout 30m
+fi
+
+# Reicht eine Datei bei Apple ein und wartet auf das Ergebnis. Bei „Invalid“ steht das
+# Protokoll im Log, und das Skript bricht ab.
+notarize() {
+    local file="$1" out id
+    out="$(xcrun notarytool submit "$file" "${auth[@]}" --wait --timeout 30m --output-format plist)" \
+        || fail "notarytool submit für $file gescheitert"
+    id="$(plutil -extract id raw -o - - <<<"$out" 2>/dev/null || true)"
+    if [[ "$(plutil -extract status raw -o - - <<<"$out" 2>/dev/null)" != "Accepted" ]]; then
+        [[ -n "$id" ]] && xcrun notarytool log "$id" "${auth[@]}" || true
+        fail "Apple hat $file nicht angenommen"
+    fi
+    echo "Notarisiert: $file ($id)"
+}
+
+stage="$(mktemp -d)"
+trap 'rm -rf "$stage"' EXIT
+
+# Erst die App selbst notarisieren und das Ticket anheften: Sie wird aus dem DMG
+# herauskopiert und muss auch beim ersten Start ohne Netz durch Gatekeeper.
+if [[ ${#auth[@]} -gt 0 ]]; then
+    ditto -c -k --keepParent "$APP" "$stage/app.zip"
+    notarize "$stage/app.zip"
+    rm -f "$stage/app.zip"
+    xcrun stapler staple "$APP"
+    xcrun stapler validate "$APP"
+    spctl --assess --type execute -vv "$APP"
+fi
+
+# DMG mit Verknüpfung auf /Programme zum Hineinziehen.
+mkdir "$stage/dmg"
+ditto "$APP" "$stage/dmg/Mesh Build Stats.app"
+ln -s /Applications "$stage/dmg/Applications"
+rm -f "$dmg"
+hdiutil create -quiet -volname "Mesh Build Stats" -srcfolder "$stage/dmg" -fs HFS+ -format UDZO -ov "$dmg"
+codesign --sign "$IDENTITY" --timestamp "$dmg"
+
+if [[ ${#auth[@]} -eq 0 ]]; then
+    echo "Nicht notarisiert (SKIP_NOTARIZE=1): $dmg"
+else
+    notarize "$dmg"
     xcrun stapler staple "$dmg"
     xcrun stapler validate "$dmg"
     spctl --assess --type open --context context:primary-signature -vv "$dmg"
