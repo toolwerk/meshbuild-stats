@@ -5,7 +5,7 @@ Stand 2026-12-06. Was automatisch geprüft ist, steht unten; der Rest braucht ei
 ## Vorbereitung
 
 - Die App liegt in `~/Applications/Mesh Build Stats.app` (`make install` baut neu, kopiert und startet).
-- **Bartender:** Neue Symbole landen dort im versteckten Bereich („•••“). Das Symbol von Mesh Build Stats in Bartender in den sichtbaren Bereich ziehen, sonst ist es zwar da, aber nicht zu sehen.
+- **Bartender:** Neue Symbole landen dort im versteckten Bereich („•••“). Das Symbol von Mesh Build Stats in Bartender in den sichtbaren Bereich ziehen, sonst ist es zwar da, aber nicht zu sehen. Bleibt es verschwunden: ⌃⌥M oder die App erneut öffnen zeigt die Übersicht als Fenster.
 - Beim ersten Start fragt macOS nach Mitteilungen: **Erlauben**. Verpasst: Systemeinstellungen › Mitteilungen › Mesh Build Stats.
 - Im Repo `meshbuild-cli` lässt sich ein Auftrag starten: `meshbuild check --host pi-4` (rund 1:45 auf pi-4).
 
@@ -41,7 +41,10 @@ Stand 2026-12-06. Was automatisch geprüft ist, steht unten; der Rest braucht ei
 10. **Einstellungen**
     - Wo: „Einstellungen“ im Popover oder `⌘,`
     - Erwartung: Anzeige „Symbol + freie Plätze“ zeigt `6/6` in der Menüleiste; „meshbuild“ nennt `~/.cargo/bin/meshbuild` mit Version
-11. **Rechner weg**
+11. **Ohne Symbol**
+    - Wo: ⌃⌥M drücken; danach Mesh Build Stats in Spotlight öffnen
+    - Erwartung: ⌃⌥M öffnet und schließt die Übersicht (am Symbol, oder als Fenster oben rechts, wenn das Symbol fehlt); Öffnen über Spotlight zeigt sie ebenso
+12. **Rechner weg**
     - Wo: optional, einen Pi vom Netz nehmen
     - Erwartung: grauer Punkt, Chip „weg seit …“, letzte Werte bleiben stehen, Symbol gelb
 
