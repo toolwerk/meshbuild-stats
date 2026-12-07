@@ -31,6 +31,10 @@ version="$(sed -n 's/^ *MARKETING_VERSION: "\(.*\)"$/\1/p' project.yml | head -1
 if [[ -n "${RELEASE_TAG:-}" && "$RELEASE_TAG" != "v$version" ]]; then
     fail "Tag $RELEASE_TAG passt nicht zu MARKETING_VERSION $version"
 fi
+# Ein Tag wird zum Update aller installierten Apps; nur geprüfter Code von main.
+if [[ -n "${RELEASE_TAG:-}" ]]; then
+    git merge-base --is-ancestor HEAD origin/main || fail "Tag $RELEASE_TAG liegt nicht auf main"
+fi
 dmg="build/Mesh-Build-Stats-$version.dmg"
 
 # Ein flacher Klon zählt zu wenige Commits; die Build-Nummer fiele unter die des letzten
