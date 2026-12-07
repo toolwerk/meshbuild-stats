@@ -107,8 +107,8 @@ Modi (Einstellungen und Rechtsklick):
 | `iconSlots` | Symbol + freie Plätze `4/5` |
 | `iconBars` | Symbol + zwei 3-pt-Balken: oben Fortschritt des am längsten laufenden eigenen Auftrags gegen seine übliche Dauer, unten Belegung aller Plätze |
 
-Rechtsklick: Aktualisieren · Anzeige · Bei Anmeldung starten · Einstellungen … ·
-Beenden.
+Rechtsklick: Aktualisieren · Fenster öffnen · Anzeige · Bei Anmeldung starten ·
+Einstellungen … · Beenden.
 
 **Ohne sichtbares Symbol:** macOS legt das Symbol auch an, wenn es keinen Platz in der
 Menüleiste bekommt (Bartender, volle Leiste); das Popover hätte dann keinen Anker. Zwei
@@ -118,8 +118,8 @@ weitere Wege öffnen die Übersicht:
   und schließt. Abschaltbar in den Einstellungen.
 - **App erneut öffnen** (Finder, Spotlight, `open`).
 
-Steht das Symbol auf dem Bildschirm, öffnet beides das Popover am Symbol, sonst dieselbe
-Ansicht als schwebendes Fenster oben rechts auf dem Bildschirm mit der Maus.
+Steht das Symbol auf dem Bildschirm, öffnet beides das Popover am Symbol, sonst das
+Fenster (§4).
 
 ---
 
@@ -132,9 +132,14 @@ Breite 372 pt wie Token Stats. Kopf: Symbol · „Mesh Build“ · Kapsel-Umscha
 Stunde fertig wurde; sonst „Rechner“. Die Auswahl wird nicht gemerkt. Grund: Wer einen
 Build gestartet hat, will ihn sehen; sonst ist die Frage „wo ist Platz“.
 
+**Als Fenster** (wie das Hauptfenster von Amiscara Deck): dieselbe Ansicht in einem
+normalen Fenster, frei in Größe (ab 372 pt breit) und Lage, die macOS sich merkt. Öffnen
+über den Fenster-Knopf in der Fußzeile des Popovers oder „Fenster öffnen“ im Rechtsklick.
+Solange es offen ist, gilt der schnelle Takt wie beim offenen Popover.
+
 Fußzeile: links Zustandstext (`5 Rechner · vor 4 s`, auf „Rechner“ die Rechnerliste
-nicht, weil `status --json` sie nicht nennt), rechts Icon-Button Aktualisieren und
-beschrifteter Button „Einstellungen“ (wie Token Stats, ein reines Zahnrad wird nicht
+nicht, weil `status --json` sie nicht nennt), rechts Icon-Button Aktualisieren, im Popover
+Icon-Button „Als Fenster öffnen“, und beschrifteter Button „Einstellungen“ (wie Token Stats, ein reines Zahnrad wird nicht
 gefunden).
 
 ### 4.1 Aufträge

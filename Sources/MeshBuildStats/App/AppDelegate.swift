@@ -4,8 +4,9 @@ import Observation
 import SwiftUI
 
 /// Menüleisten-Symbol: Linksklick öffnet das Popover, Rechtsklick ein Kurzmenü (SPEC §3).
-/// Ohne sichtbares Symbol (z. B. von Bartender verschluckt) öffnet die Übersicht als
-/// Fenster: über ⌃⌥M oder erneutes Öffnen der App (SPEC §4).
+/// Die Übersicht gibt es auch als eigenes Fenster („Fenster öffnen“). Ohne sichtbares
+/// Symbol (z. B. von Bartender verschluckt) öffnen ⌃⌥M und erneutes Öffnen der App dieses
+/// Fenster (SPEC §3).
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowDelegate {
     private let settings = AppSettings()
@@ -16,7 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
 
     private var statusItem: NSStatusItem!
     private let popover = NSPopover()
-    private var panel: NSPanel?
+    private var overviewWindow: NSWindow?
     private let hotKey = HotKey()
     private var settingsWindow: NSWindow?
     private var logWindows: [String: NSWindow] = [:]
@@ -156,17 +157,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         }
     }
 
+    private var windowShown: Bool { overviewWindow?.isVisible == true }
+
     private func toggleOverview() {
-        if popover.isShown || panel?.isVisible == true {
-            closeOverview()
+        if popover.isShown {
+            popover.performClose(nil)
+        } else if windowShown {
+            overviewWindow?.close()
         } else {
             showPopover()
         }
-    }
-
-    private func closeOverview() {
-        popover.performClose(nil)
-        panel?.close()
     }
 
     /// Steht das Symbol wirklich in der Menüleiste? macOS legt es auch an, wenn es keinen
@@ -176,64 +176,80 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         return NSScreen.screens.contains { $0.frame.intersects(window.frame) }
     }
 
-    /// Frische View bei jedem Öffnen, damit die Startseite neu gewählt wird.
+    /// Frische View bei jedem Öffnen, damit die Startseite neu gewählt wird. Ohne Symbol
+    /// auf dem Bildschirm kommt stattdessen das Fenster.
     private func showPopover(page: PopoverPage? = nil) {
         guard let button = statusItem?.button else { return }
-        closeOverview()
-        let controller = overviewController(page: page)
-        NSApp.activate(ignoringOtherApps: true)
-        store.popoverOpen = true
         guard buttonOnScreen else {
-            showPanel(controller)
+            openWindow(page: page)
             return
         }
+        if popover.isShown { popover.performClose(nil) }
+        let controller = NSHostingController(rootView: PopoverView(store: store, page: page, actions: overviewActions))
+        controller.sizingOptions = .preferredContentSize
         popover.contentViewController = controller
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        updateOpen()
+        NSApp.activate(ignoringOtherApps: true)
         popover.contentViewController?.view.window?.makeKey()
     }
 
-    private func overviewController(page: PopoverPage?) -> NSViewController {
-        let actions = PopoverActions(
+    private var overviewActions: PopoverActions {
+        PopoverActions(
             openSettings: { [weak self] in self?.openSettings() },
-            openLog: { [weak self] job in self?.openLog(job) })
-        let controller = NSHostingController(rootView: PopoverView(store: store, page: page, actions: actions))
-        controller.sizingOptions = .preferredContentSize
-        return controller
+            openLog: { [weak self] job in self?.openLog(job) },
+            openWindow: { [weak self] in self?.openWindow() })
     }
 
-    /// Die Übersicht als schwebendes Fenster oben rechts auf dem Bildschirm mit der Maus.
-    private func showPanel(_ controller: NSViewController) {
-        let panel = self.panel ?? {
-            let panel = NSPanel(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: true)
-            panel.title = "Mesh Build Stats"
-            panel.isFloatingPanel = true
-            panel.hidesOnDeactivate = false
-            panel.isReleasedWhenClosed = false
-            panel.delegate = self
-            self.panel = panel
-            return panel
+    /// Die Übersicht als normales Fenster: frei in Größe und Lage, die macOS sich merkt.
+    private func openWindow(page: PopoverPage? = nil) {
+        popover.performClose(nil)
+        let window = overviewWindow ?? {
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 640),
+                                  styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                                  backing: .buffered, defer: true)
+            window.title = "Mesh Build Stats"
+            window.isReleasedWhenClosed = false
+            window.contentMinSize = NSSize(width: PopoverView.width, height: 320)
+            window.delegate = self
+            window.center()
+            window.setFrameAutosaveName("Overview")
+            overviewWindow = window
+            return window
         }()
-        panel.contentViewController = controller
-        panel.layoutIfNeeded()
-        let mouse = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main
-        if let visible = screen?.visibleFrame {
-            panel.setFrameTopLeftPoint(NSPoint(x: visible.maxX - panel.frame.width - 12, y: visible.maxY - 8))
+        // Frische View wie beim Popover, damit die Startseite neu gewählt wird.
+        if !window.isVisible || page != nil {
+            let view = PopoverView(store: store, page: page, actions: overviewActions)
+                .environment(\.overviewWindow, true)
+            let controller = NSHostingController(rootView: view)
+            controller.sizingOptions = []
+            let frame = window.frame
+            window.contentViewController = controller
+            window.setFrame(frame, display: false)
         }
-        panel.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+        updateOpen()
+    }
+
+    /// Schneller Takt, solange Popover oder Fenster offen sind (SPEC §2).
+    private func updateOpen() {
+        store.popoverOpen = popover.isShown || windowShown
     }
 
     func popoverDidClose(_ notification: Notification) {
-        store.popoverOpen = false
+        updateOpen()
     }
 
     func windowWillClose(_ notification: Notification) {
-        if (notification.object as? NSWindow) === panel { store.popoverOpen = false }
+        guard (notification.object as? NSWindow) === overviewWindow else { return }
+        store.popoverOpen = popover.isShown
     }
 
     private func showMenu() {
         let menu = NSMenu()
         menu.addItem(withTitle: "Aktualisieren", action: #selector(refresh), keyEquivalent: "r").target = self
+        menu.addItem(withTitle: "Fenster öffnen", action: #selector(openWindowFromMenu), keyEquivalent: "").target = self
 
         let modeItem = NSMenuItem(title: "Anzeige", action: nil, keyEquivalent: "")
         let modeMenu = NSMenu()
@@ -265,6 +281,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
 
     @objc private func refresh() { store.poke() }
 
+    @objc private func openWindowFromMenu() { openWindow() }
+
     @objc private func setMode(_ sender: NSMenuItem) {
         if let raw = sender.representedObject as? String, let mode = MenuBarMode(rawValue: raw) {
             settings.menuBarMode = mode
@@ -276,7 +294,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     // MARK: Fenster
 
     @objc private func openSettings() {
-        closeOverview()
+        popover.performClose(nil)
         if settingsWindow == nil {
             let controller = NSHostingController(rootView: SettingsView(settings: settings, store: store))
             controller.sizingOptions = .preferredContentSize
@@ -292,7 +310,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     }
 
     private func openLog(_ job: OwnJob) {
-        closeOverview()
+        popover.performClose(nil)
         let window = logWindows[job.id] ?? {
             let controller = NSHostingController(rootView: LogView(store: store, job: job))
             let window = NSWindow(contentViewController: controller)
