@@ -254,7 +254,8 @@ Eigenes Fenster wie bei Token Stats.
 
 Sparkle, wie Token Stats und Amiscara Edit. Die App prüft beim Start und einmal am Tag
 gegen `appcast.xml` im Release `updates` auf GitHub, lädt im Hintergrund und setzt die
-neue Version beim Beenden ein. Der Feed ist mit Ed25519 signiert; Sparkle vergleicht die
+neue Version beim Beenden ein. Das DMG ist mit Ed25519 signiert (der Feed selbst
+nicht; Sparkle prüft die Signatur des DMG vor dem Einsetzen); Sparkle vergleicht die
 Build-Nummer, die das Release-Skript aus der Zahl der Commits setzt (vergessenes
 Hochzählen würde das Update sonst stumm verhindern). Nur die veröffentlichte App sucht:
 Debug-Builds und eigene Builds (`make install`, Build-Nummer 0) würden sich sonst durch das

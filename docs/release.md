@@ -36,10 +36,10 @@ dass etwas im Repo oder auf der Platte landet. Gebraucht werden:
 
 ```sh
 scripts/ci-secrets.sh --key-id <id> --issuer-id <uuid> --key AuthKey_<id>.p8 --devid developer-id.p12
-scripts/ci-secrets.sh --sparkle sparkle-key.txt
+scripts/ci-secrets.sh --sparkle "$key"     # Datei aus Abschnitt „Updates“, außerhalb des Repos
 ```
 
-Danach `.p12` und `sparkle-key.txt` löschen.
+Danach `.p12` und Schlüsseldatei löschen.
 
 ## Release bauen
 
@@ -78,6 +78,8 @@ neue Version beim Beenden ein. Das Repo ist öffentlich, Feed und DMG laden ohne
   einem Eintrag. Der Workflow lädt ihn nach dem Release der Version ins Release `updates`
   (Vorabversion, wird nie „Latest“); vorher zeigte der Feed auf ein DMG, das es noch nicht
   gibt.
+- **Nur von `main`:** Jedes Release wird zum Update aller installierten Apps. Liegt der Tag
+  nicht auf `main`, bricht `scripts/release.sh` ab.
 - **Signatur der Helfer:** Xcode signiert beim Einbetten nur `Sparkle.framework`, nicht
   `Autoupdate`, `Updater.app` und die XPC-Dienste; ohne Nachsignieren lehnt Apple die
   Notarisierung ab. `scripts/release.sh` signiert sie von innen nach außen nach und bricht
@@ -94,10 +96,11 @@ mehr aktualisieren; deshalb zusätzlich im Passwortmanager sichern.
 make build                                   # lädt Sparkle samt Werkzeugen
 bin=build/SourcePackages/artifacts/sparkle/Sparkle/bin
 $bin/generate_keys --account meshbuild-stats -p   # öffentlicher Schlüssel (SUPublicEDKey)
-$bin/generate_keys --account meshbuild-stats -x sparkle-key.txt   # privaten exportieren
-scripts/ci-secrets.sh --sparkle sparkle-key.txt
-# Inhalt von sparkle-key.txt im Passwortmanager ablegen, dann die Datei löschen
-rm sparkle-key.txt
+key="$(mktemp -d)/sparkle-key.txt"          # außerhalb des Repos, nie committen
+$bin/generate_keys --account meshbuild-stats -x "$key"   # privaten exportieren
+scripts/ci-secrets.sh --sparkle "$key"
+# Inhalt der Datei im Passwortmanager ablegen, dann löschen
+rm "$key"
 ```
 
 Auf einem anderen Mac holt `generate_keys --account meshbuild-stats -f sparkle-key.txt`
