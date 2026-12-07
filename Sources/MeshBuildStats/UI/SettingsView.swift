@@ -17,6 +17,7 @@ struct SettingsView: View {
                 Toggle("Dieser Mac in der Rechnerliste", isOn: $settings.showLocal)
                 Toggle("Bei Anmeldung starten", isOn: Binding(
                     get: { settings.launchAtLogin }, set: { settings.launchAtLogin = $0 }))
+                Toggle("Übersicht mit \(HotKey.label) öffnen", isOn: $settings.hotKeyEnabled)
             }
             Section("Mitteilungen") {
                 Toggle("Auftrag fertig (ab 1 Min. oder losgelöst)", isOn: $settings.notifyDone)

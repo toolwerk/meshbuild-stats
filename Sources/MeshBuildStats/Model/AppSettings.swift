@@ -34,6 +34,7 @@ final class AppSettings {
     var notifyHosts: Bool { didSet { defaults.set(notifyHosts, forKey: "notifyHosts") } }
     var activeInterval: TimeInterval { didSet { defaults.set(activeInterval, forKey: "activeInterval") } }
     var idleInterval: TimeInterval { didSet { defaults.set(idleInterval, forKey: "idleInterval") } }
+    var hotKeyEnabled: Bool { didSet { defaults.set(hotKeyEnabled, forKey: "hotKeyEnabled") } }
 
     var launchAtLogin: Bool {
         get {
@@ -64,5 +65,6 @@ final class AppSettings {
         activeInterval = Self.activeChoices.contains(active) ? active : 5
         let idle = defaults.double(forKey: "idleInterval")
         idleInterval = Self.idleChoices.contains(idle) ? idle : 60
+        hotKeyEnabled = defaults.object(forKey: "hotKeyEnabled") as? Bool ?? true
     }
 }

@@ -49,6 +49,8 @@ Spezifikation: [SPEC.md](SPEC.md)
 - **Symbol in der Menüleiste** in Zustandsfarbe: grün frei, blau eigener Auftrag läuft,
   gelb wartet oder voll, rot gescheitert. Wahlweise mit freien Plätzen (`4/5`) oder
   Mini-Balken.
+- **⌃⌥M** oder erneutes Öffnen der App zeigt die Übersicht, auch wenn das Symbol in der
+  Menüleiste fehlt (z. B. von Bartender verschluckt), dann als Fenster.
 - **Aufträge:** eigene Aufträge auf allen Rechnern und diesem Mac. Laufende mit
   Takt-Marke bei der üblichen Dauer; Log, Ergebnisse öffnen, losgelöste abbrechen.
 - **Rechner:** Plätze (eigene, fremde, freie), Last, RAM, Platte, Version, geleert,

@@ -110,6 +110,17 @@ Modi (Einstellungen und Rechtsklick):
 Rechtsklick: Aktualisieren · Anzeige · Bei Anmeldung starten · Einstellungen … ·
 Beenden.
 
+**Ohne sichtbares Symbol:** macOS legt das Symbol auch an, wenn es keinen Platz in der
+Menüleiste bekommt (Bartender, volle Leiste); das Popover hätte dann keinen Anker. Zwei
+weitere Wege öffnen die Übersicht:
+
+- **⌃⌥M** systemweit (Carbon-Hotkey, keine Freigabe für Bedienungshilfen nötig), öffnet
+  und schließt. Abschaltbar in den Einstellungen.
+- **App erneut öffnen** (Finder, Spotlight, `open`).
+
+Steht das Symbol auf dem Bildschirm, öffnet beides das Popover am Symbol, sonst dieselbe
+Ansicht als schwebendes Fenster oben rechts auf dem Bildschirm mit der Maus.
+
 ---
 
 ## 4. Popover
@@ -219,7 +230,7 @@ SQLite unter `~/Library/Application Support/MeshBuildStats/history.sqlite`.
 Eigenes Fenster wie bei Token Stats.
 
 - **Anzeige:** Menüleiste (Modus) · Zustandsfarbe im Symbol · Dieser Mac in der
-  Rechnerliste · Bei Anmeldung starten.
+  Rechnerliste · Bei Anmeldung starten · Übersicht mit ⌃⌥M öffnen.
 - **Mitteilungen:** Fertig · Gescheitert · Rechner.
 - **Aktualisierung:** Takt aktiv · Takt ruhig · gefundenes `meshbuild` mit Version.
 
