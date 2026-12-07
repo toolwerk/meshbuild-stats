@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Ergänzt die von Xcode erzeugte Info.plist um die App Group (Widgets) und das
-     URL-Schema meshbuildstats://, über das Widgets das Popover öffnen. -->
+<!-- Ergänzt die von Xcode erzeugte Info.plist um die App Group (Widgets), das
+     URL-Schema meshbuildstats://, über das Widgets das Popover öffnen, und die
+     Einstellungen für Updates (Sparkle). -->
 <plist version="1.0">
 <dict>
     <key>MeshBuildStatsAppGroup</key>
@@ -17,5 +18,20 @@
             </array>
         </dict>
     </array>
+    <!-- Updates (Sparkle): Feed im Release `updates`, signiert mit dem Schlüssel im
+         Schlüsselbund (Konto meshbuild-stats) bzw. im Secret SPARKLE_ED_PRIVATE_KEY.
+         docs/release.md -->
+    <key>SUFeedURL</key>
+    <string>https://github.com/toolwerk/meshbuild-stats/releases/download/updates/appcast.xml</string>
+    <key>SUPublicEDKey</key>
+    <string>gHICAImjFRmufiBOWGjw/ygR6TEWI2N2u6bYczryWnI=</string>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>
+    <key>SUAutomaticallyUpdate</key>
+    <true/>
+    <key>SUScheduledCheckInterval</key>
+    <integer>86400</integer>
+    <key>SUEnableSystemProfiling</key>
+    <false/>
 </dict>
 </plist>

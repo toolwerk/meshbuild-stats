@@ -9,6 +9,8 @@ enum PopoverPage: Hashable {
 struct PopoverView: View {
     let store: MeshStore
     let actions: PopoverActions
+    /// Nil in Demo, Screenshots und Probe.
+    let updater: UpdaterController?
     @State private var page: PopoverPage
     @AppStorage("historyPeriod") private var historyPeriod: HistoryPeriod = .week
     @State private var csvCopied = false
@@ -17,9 +19,10 @@ struct PopoverView: View {
     static let width: CGFloat = 372
     static let inset: CGFloat = 14
 
-    init(store: MeshStore, page: PopoverPage? = nil, actions: PopoverActions) {
+    init(store: MeshStore, page: PopoverPage? = nil, actions: PopoverActions, updater: UpdaterController? = nil) {
         self.store = store
         self.actions = actions
+        self.updater = updater
         _page = State(initialValue: page ?? Self.startPage(store))
     }
 
@@ -39,6 +42,9 @@ struct PopoverView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+            if let updater, let notice = updater.notice {
+                UpdateBanner(notice: notice, action: updater.act)
+            }
             if let error = store.error {
                 ErrorBanner(text: error)
             }
@@ -133,6 +139,26 @@ struct PopoverActions {
     var openSettings: () -> Void
     var openLog: (OwnJob) -> Void
     var openWindow: () -> Void = {}
+}
+
+/// Ein Update wartet (SPEC §4); gleiche Form wie `ErrorBanner`.
+struct UpdateBanner: View {
+    var notice: UpdateNotice
+    var action: () -> Void
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "arrow.down.circle.fill").foregroundStyle(Color.accentColor)
+            Text(notice.text).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            FramedButton(action: action) { Text(notice.button) }
+        }
+        .font(.system(size: 11.5))
+        .padding(8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color.accentColor.opacity(0.12)))
+        .padding(.horizontal, PopoverView.inset)
+        .padding(.bottom, 8)
+    }
 }
 
 struct ErrorBanner: View {

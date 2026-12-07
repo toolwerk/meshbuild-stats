@@ -60,6 +60,9 @@ Spezifikation: [SPEC.md](SPEC.md)
   CSV kopieren.
 - **Mitteilungen** bei fertig und gescheitert, wahlweise bei Rechner weg.
 - **Widgets** für Plätze und Verlauf.
+- **Updates:** Die veröffentlichte App sucht beim Start und einmal am Tag nach einer neuen
+  Version, lädt sie im Hintergrund und setzt sie beim Beenden ein; bis dahin steht in der
+  Übersicht „Version X ist bereit“ mit „Jetzt neu starten“.
 
 ## Voraussetzungen
 
@@ -93,6 +96,8 @@ Widgets Daten (App Group `<Team-ID>.de.toolwerk.MeshBuildStats`).
   Ordnernamen unter `~/.meshbuild/results/`.
 - Schreibt: nur `~/Library/Application Support/MeshBuildStats/` (Verlauf) und die
   Einstellungen.
+- Netz: nur Sparkle in der veröffentlichten App, für den Update-Feed und das DMG im
+  Release auf GitHub; ohne Systemdaten.
 - Nie: `approve`, `update`, `hostlist`, `host`, `init`. Befehle, die Touch ID brauchen,
   zeigt die App nur zum Kopieren.
 
@@ -102,5 +107,5 @@ Test von Hand: [docs/testen.md](docs/testen.md).
 
 `make install` für diesen Mac. Zum Weitergeben baut GitHub zu jedem Tag `vX.Y.Z` ein mit
 Developer ID signiertes, notarisiertes DMG und hängt es an das Release (Ablauf in
-[docs/release.md](docs/release.md), Änderungen in [CHANGELOG.md](CHANGELOG.md)). Updates in der
-App (Sparkle) kommen später.
+[docs/release.md](docs/release.md), Änderungen in [CHANGELOG.md](CHANGELOG.md)). Installierte
+Apps finden die neue Version selbst (Sparkle, Feed im Release `updates`).

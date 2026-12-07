@@ -37,7 +37,9 @@ die Erweiterung liest nur diese Datei.
 - `make install`: Release-Build mit Apple-Development-Signatur nach `~/Applications`, startet ihn.
 - Weitergabe: Tag `vX.Y.Z` (passend zu `MARKETING_VERSION`, Abschnitt in `CHANGELOG.md`) startet
   `.github/workflows/release.yml`: Developer ID, notarisiertes DMG, GitHub-Release. Ablauf und
-  Secrets in [docs/release.md](docs/release.md). Lokal: `make release`. Sparkle fehlt noch.
+  Secrets in [docs/release.md](docs/release.md). Lokal: `make release`. Updates per Sparkle:
+  Feed `appcast.xml` im Release `updates`, Build-Nummer = Zahl der Commits, Schlüssel im
+  Schlüsselbund (Konto `meshbuild-stats`) und im Secret `SPARKLE_ED_PRIVATE_KEY`.
 - CI: `.github/workflows/ci.yml` (Kern-Tests, Build ohne Signatur) auf dem Mac-Runner `ci-mac-01`.
 - Checkliste für den Test von Hand: `docs/testen.md`.
 

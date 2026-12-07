@@ -53,6 +53,9 @@ Stand 2026-12-06. Was automatisch geprüft ist, steht unten; der Rest braucht ei
 14. **Rechner weg**
     - Wo: optional, einen Pi vom Netz nehmen
     - Erwartung: grauer Punkt, Chip „weg seit …“, letzte Werte bleiben stehen, Symbol gelb
+15. **Updates**
+    - Wo: die vorige Version aus dem GitHub-Release installieren (ab 0.2.0, erst sie hat Sparkle), neues Release veröffentlichen, dann Rechtsklick › „Nach Updates suchen …“; zweiter Weg: App beenden und neu starten, Popover öffnen
+    - Erwartung: Sparkle meldet die neue Version, lädt und setzt sie ein; danach laufen sie mit denselben Einstellungen und demselben Verlauf. Ohne Rechtsklick steht nach dem Laden „Version X ist bereit.“ im Popover, „Jetzt neu starten“ startet die neue Version. Einstellungen › Updates nennt Version und Build-Nummer. Mit `make install` gibt es keinen Menüpunkt, und der Abschnitt „Updates“ ist aus.
 
 ## Schon automatisch geprüft (06.12.2026)
 

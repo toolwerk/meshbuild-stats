@@ -12,7 +12,8 @@ Fußzeile und Einstellungsfenster folgen ihm, damit beide Apps nebeneinander gle
 wirken.
 
 Nicht-Ziele: keine Verwaltung von Rechnern, Grenzen, Freigaben oder Versionen; kein
-eigener Zugang zu Baurechnern; keine Cloud, kein Konto, keine Telemetrie.
+eigener Zugang zu Baurechnern; keine Cloud, kein Konto, keine Telemetrie. Einzige
+Verbindung ins Netz ist die Suche nach Updates der App selbst (§7), ohne Systemdaten.
 
 ---
 
@@ -106,7 +107,7 @@ Modi (Einstellungen und Rechtsklick):
 | `iconBars` | Symbol + zwei 3-pt-Balken: oben Fortschritt des am längsten laufenden eigenen Auftrags gegen seine übliche Dauer, unten Belegung aller Plätze |
 
 Rechtsklick: Aktualisieren · Fenster öffnen · Anzeige · Bei Anmeldung starten ·
-Einstellungen … · Beenden.
+Nach Updates suchen … (nur in der veröffentlichten App, §7) · Einstellungen … · Beenden.
 
 **Ohne sichtbares Symbol:** macOS legt das Symbol auch an, wenn es keinen Platz in der
 Menüleiste bekommt (Bartender, volle Leiste); das Popover hätte dann keinen Anker. Zwei
@@ -125,6 +126,12 @@ Fenster (§4).
 
 Breite 372 pt wie Token Stats. Kopf: Symbol · „Mesh Build“ · Kapsel-Umschalter
 `Aufträge · Rechner · Verlauf`.
+
+**Update-Hinweis** unter dem Kopf, vor einem Fehlerhinweis, in Popover und Fenster (wie
+Amiscara Deck): „Version X ist bereit.“ mit „Jetzt neu starten“, sobald Sparkle ein Update
+geladen hat. Grund: Eine Menüleisten-App wird selten beendet, das Einsetzen beim Beenden
+käme sonst kaum. Hat die planmäßige Suche eins gefunden, aber nicht geladen: „Version X
+ist verfügbar.“ mit „Ansehen“ (Sparkles Fenster).
 
 **Startseite:** einstellbar (§7), Standard „Automatisch“: „Aufträge“, wenn ein eigener
 Auftrag läuft, wartet oder in der letzten Stunde fertig wurde; sonst „Rechner“. Grund: Wer
@@ -241,6 +248,18 @@ Eigenes Fenster wie bei Token Stats.
   Übersicht mit ⌃⌥M öffnen.
 - **Mitteilungen:** Fertig · Gescheitert · Rechner.
 - **Aktualisierung:** Takt aktiv · Takt ruhig · gefundenes `meshbuild` mit Version.
+- **Updates:** Automatisch nach Updates suchen · Version mit Build-Nummer · Jetzt suchen.
+
+### Updates
+
+Sparkle, wie Token Stats und Amiscara Edit. Die App prüft beim Start und einmal am Tag
+gegen `appcast.xml` im Release `updates` auf GitHub, lädt im Hintergrund und setzt die
+neue Version beim Beenden ein. Das DMG ist mit Ed25519 signiert (der Feed selbst
+nicht; Sparkle prüft die Signatur des DMG vor dem Einsetzen); Sparkle vergleicht die
+Build-Nummer, die das Release-Skript aus der Zahl der Commits setzt (vergessenes
+Hochzählen würde das Update sonst stumm verhindern). Nur die veröffentlichte App sucht:
+Debug-Builds und eigene Builds (`make install`, Build-Nummer 0) würden sich sonst durch das
+letzte Release ersetzen; dort sind Schalter und Knopf aus. Systemdaten gehen nicht mit.
 
 Kein Abschnitt für Rechner oder Grenzen: die ändert nur die Person im Terminal.
 
@@ -279,12 +298,16 @@ WidgetKit-Erweiterung, liest nur `widgets.json` aus der App Group
   (einziger Ort, der Prozesse startet), `MeshStore` (Takt, Zustand), Mitteilungen,
   Einstellungen, `WidgetBridge`.
 - `Sources/MeshBuildStatsWidgets`: Widget-Erweiterung.
-- macOS 14+, Swift 6, SwiftUI, XcodeGen. Keine Abhängigkeiten.
+- `UpdaterController` (App) hält Sparkle; ob es laufen darf und den Text des Hinweises
+  entscheidet `UpdateConfig`/`UpdateNotice` im Kern.
+- macOS 14+, Swift 6, SwiftUI, XcodeGen. Einzige Abhängigkeit: Sparkle (nur die App, nicht
+  Kern und Widgets).
 
 ## 11. Fahrplan
 
 - **v1:** Menüleiste, Popover „Aufträge“ und „Rechner“, Log, Abbrechen, Ergebnisse,
   Mitteilungen, Einstellungen, Verlauf speichern (für die Takt-Marke).
 - **v2:** Seite „Verlauf“ mit CSV, Widgets.
+- **0.2:** Release mit Developer ID (0.1), Updates in der App mit Sparkle.
 - **später:** `--watch` (§9), Kontingente je Person als Meter, sobald meshbuild-cli
-  sie hat; Release mit Developer ID und Sparkle.
+  sie hat.
