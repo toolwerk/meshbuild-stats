@@ -59,4 +59,6 @@ Schlüsselbund. Notarisiert wird mit einem Profil aus `xcrun notarytool store-cr
 ## Noch offen
 
 - Updates in der App (Sparkle) fehlen; bis dahin von Hand neu installieren.
-- Das Repo ist privat: Das Release laden nur Mitglieder von toolwerk.
+- Das Repo ist öffentlich: Releases laden ohne Anmeldung, auch für den Update-Check (#22).
+  Workflows aus Pull Requests fremder Forks laufen erst nach Freigabe (Actions-Einstellung
+  „Require approval for all external contributors“).
