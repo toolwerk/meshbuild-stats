@@ -7,6 +7,7 @@ GitHub-Releases.
 ## 0.2.0
 
 - Neue Einstellung „Startseite“: Übersicht und Fenster gehen wahlweise immer mit „Aufträge“, „Rechner“ oder „Verlauf“ auf. „Automatisch“ bleibt der Standard.
+- Updates in der App: Sie sucht beim Start und einmal am Tag nach einer neuen Version, lädt sie im Hintergrund und setzt sie beim Beenden ein. Ein geladenes Update steht in der Übersicht mit „Jetzt neu starten“. Rechtsklick › „Nach Updates suchen …“, Schalter in den Einstellungen. Diese Version einmal von Hand installieren, danach aktualisiert sie sich selbst.
 
 ## 0.1.1
 
