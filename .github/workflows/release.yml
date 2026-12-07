@@ -1,16 +1,18 @@
 name: Release
 
 # Zu jedem Tag v<X.Y.Z>: App mit Developer ID signieren, App und DMG notarisieren, Tickets
-# anheften und als GitHub-Release mit dem Abschnitt aus CHANGELOG.md veröffentlichen
-# (scripts/release.sh, docs/release.md). Der Tag muss zu MARKETING_VERSION in
-# project.yml passen.
+# anheften, das DMG für Updates signieren und als GitHub-Release mit dem Abschnitt aus
+# CHANGELOG.md veröffentlichen; danach ersetzt er appcast.xml im Release `updates`, und
+# installierte Apps finden die Version (scripts/release.sh, scripts/sparkle-feed.sh,
+# docs/release.md). Der Tag muss zu MARKETING_VERSION in project.yml passen.
 #
-# Von Hand (Actions › Release › Run workflow) baut und notarisiert er nur und legt das
-# DMG als Artefakt ab, ohne Release.
+# Von Hand (Actions › Release › Run workflow) baut, notarisiert und signiert er nur und legt
+# DMG und appcast.xml als Artefakt ab, ohne Release und ohne Feed.
 #
 # Repository-Secrets (scripts/ci-secrets.sh): APPLE_API_KEY_ID, APPLE_API_ISSUER_ID,
 # APPLE_API_KEY_P8 (App Store Connect API, base64), APPLE_DEVID_P12 und
-# APPLE_DEVID_P12_PASSWORD (Developer-ID-Zertifikat, base64 .p12), KEYCHAIN_PASSWORD.
+# APPLE_DEVID_P12_PASSWORD (Developer-ID-Zertifikat, base64 .p12), KEYCHAIN_PASSWORD,
+# SPARKLE_ED_PRIVATE_KEY (Update-Schlüssel, Ausgabe von `generate_keys -x`).
 on:
   push:
     tags: ['v*.*.*']
@@ -29,6 +31,9 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Die Build-Nummer ist die Zahl der Commits; ein flacher Klon zählt zu wenige.
+          fetch-depth: 0
       - run: command -v xcodegen || brew install xcodegen
       - name: Tests des Kerns
         run: swift test
@@ -46,11 +51,28 @@ jobs:
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
           RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          # Der Update-Schlüssel signiert im nächsten Schritt, nicht hier.
+          RELEASE_FEED: "0"
         run: APPLE_API_KEY_PATH="$RUNNER_TEMP/apple/AuthKey.p8" scripts/release.sh
+      - id: feed
+        name: Update signieren
+        env:
+          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
+          DMG: ${{ steps.build.outputs.dmg }}
+          VERSION: ${{ steps.build.outputs.version }}
+          BUILD: ${{ steps.build.outputs.build }}
+        run: |
+          if [ -z "$SPARKLE_ED_PRIVATE_KEY" ]; then
+            echo "::error::Secret SPARKLE_ED_PRIVATE_KEY fehlt (scripts/ci-secrets.sh --sparkle)"
+            exit 1
+          fi
+          scripts/sparkle-feed.sh "$DMG" "$VERSION" "$BUILD"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mesh-build-stats-${{ steps.build.outputs.version }}
-          path: ${{ steps.build.outputs.dmg }}
+          path: |
+            ${{ steps.build.outputs.dmg }}
+            ${{ steps.feed.outputs.appcast }}
           if-no-files-found: error
           retention-days: 30
       - name: GitHub-Release
@@ -75,6 +97,18 @@ jobs:
           } >"$RUNNER_TEMP/notes.md"
           gh release create "$GITHUB_REF_NAME" "$DMG" --verify-tag \
             --title "Mesh Build Stats $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+      # Erst nach dem Release mit DMG, sonst zeigt der Feed ins Leere.
+      - name: Feed ersetzen
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPCAST: ${{ steps.feed.outputs.appcast }}
+        run: |
+          # Das Release `updates` hält nur den Feed; als Vorabversion wird es nie „Latest“.
+          gh release view updates >/dev/null 2>&1 \
+            || gh release create updates --prerelease --latest=false --target main \
+              --title "Update-Feed" --notes "Feed für die Updates in der App. Downloads unter den Versionen."
+          gh release upload updates "$APPCAST" --clobber
       - name: Signierdaten entfernen
         if: always()
         run: .github/scripts/apple-signing.sh --cleanup
