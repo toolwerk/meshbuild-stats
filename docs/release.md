@@ -75,7 +75,9 @@ neue Version beim Beenden ein. Das Repo ist öffentlich, Feed und DMG laden ohne
 
 - **Feed:** `scripts/sparkle-feed.sh <dmg> <version> <build>` signiert das fertige DMG
   (nach dem Anheften des Tickets, das die Datei ändert) und schreibt `appcast.xml` mit
-  einem Eintrag. Der Workflow lädt ihn nach dem Release der Version ins Release `updates`
+  einem Eintrag. Vorher prüft es die Signatur gegen `SUPublicEDKey`
+  (`scripts/ed25519-verify.swift`), damit ein falscher Schlüssel im Secret auffällt. Der
+  Workflow lädt ihn nach dem Release der Version ins Release `updates`
   (Vorabversion, wird nie „Latest“); vorher zeigte der Feed auf ein DMG, das es noch nicht
   gibt.
 - **Nur von `main`:** Jedes Release wird zum Update aller installierten Apps. Liegt der Tag

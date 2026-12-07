@@ -43,6 +43,11 @@ fi
 ed_signature=$(sed -nE 's/.*sparkle:edSignature="([^"]+)".*/\1/p' <<<"$signature")
 length=$(sed -nE 's/.*length="([0-9]+)".*/\1/p' <<<"$signature")
 [[ -n "$ed_signature" && -n "$length" ]] || fail "Ausgabe von sign_update nicht lesbar: $signature"
+# Passt der Schlüssel zu SUPublicEDKey der App? Sonst lehnten alle installierten Apps das
+# Update stumm ab.
+public_key="$(plutil -extract SUPublicEDKey raw -o - Config/Info.plist)"
+swift scripts/ed25519-verify.swift "$public_key" "$ed_signature" "$dmg" \
+    || fail "Signatur passt nicht zu SUPublicEDKey in Config/Info.plist (falscher Schlüssel?)"
 
 tag="v$version"
 appcast="$(dirname "$dmg")/appcast.xml"
