@@ -79,7 +79,9 @@ neue Version beim Beenden ein. Das Repo ist öffentlich, Feed und DMG laden ohne
   (Vorabversion, wird nie „Latest“); vorher zeigte der Feed auf ein DMG, das es noch nicht
   gibt.
 - **Nur von `main`:** Jedes Release wird zum Update aller installierten Apps. Liegt der Tag
-  nicht auf `main`, bricht `scripts/release.sh` ab.
+  nicht auf `main`, bricht `scripts/release.sh` ab. Das schützt vor einem versehentlichen
+  Tag, nicht vor Absicht: Wer Tags pushen darf, kann die Prüfung im getaggten Commit
+  entfernen. Dagegen hilft nur eine Regel auf GitHub (Tag-Ruleset für `v*`, Environment).
 - **Signatur der Helfer:** Xcode signiert beim Einbetten nur `Sparkle.framework`, nicht
   `Autoupdate`, `Updater.app` und die XPC-Dienste; ohne Nachsignieren lehnt Apple die
   Notarisierung ab. `scripts/release.sh` signiert sie von innen nach außen nach und bricht
@@ -103,8 +105,9 @@ scripts/ci-secrets.sh --sparkle "$key"
 rm "$key"
 ```
 
-Auf einem anderen Mac holt `generate_keys --account meshbuild-stats -f sparkle-key.txt`
-den Schlüssel aus dem Passwortmanager in den Schlüsselbund. Einen neuen Schlüssel nur im
+Auf einem anderen Mac holt `generate_keys --account meshbuild-stats -f "$key"` den
+Schlüssel aus dem Passwortmanager in den Schlüsselbund, mit `$key` wie oben außerhalb des
+Repos (`mktemp -d`) und danach gelöscht. Einen neuen Schlüssel nur im
 Notfall erzeugen: Installierte Apps kennen nur den alten und müssten von Hand neu
 installiert werden.
 

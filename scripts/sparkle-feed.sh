@@ -34,8 +34,8 @@ if [[ -n "${SPARKLE_ED_PRIVATE_KEY:-}" ]]; then
     chmod 600 "$key_file"
     printf '%s' "$SPARKLE_ED_PRIVATE_KEY" >"$key_file"
     unset SPARKLE_ED_PRIVATE_KEY
-    # Ausgabe bei einem Fehler nicht zeigen: sign_update nennt dann den Schlüssel selbst,
-    # und das Log des Workflows ist öffentlich.
+    # Ausgabe bei einem Fehler nicht zeigen: sign_update nennt dann auf stdout den Schlüssel
+    # selbst, und das Log des Workflows ist öffentlich.
     signature=$("$sign_update" -f "$key_file" "$dmg" 2>/dev/null) || fail "sign_update gescheitert (Schlüssel in SPARKLE_ED_PRIVATE_KEY prüfen)"
 else
     signature=$("$sign_update" --account meshbuild-stats "$dmg" 2>&1) || fail "sign_update gescheitert: $signature"
