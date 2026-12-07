@@ -1,6 +1,6 @@
 name: Release
 
-# Zu jedem Tag v<X.Y.Z>: App mit Developer ID signieren, als DMG notarisieren, Ticket
+# Zu jedem Tag v<X.Y.Z>: App mit Developer ID signieren, App und DMG notarisieren, Tickets
 # anheften und als GitHub-Release mit dem Abschnitt aus CHANGELOG.md veröffentlichen
 # (scripts/release.sh, docs/release.md). Der Tag muss zu MARKETING_VERSION in
 # project.yml passen.

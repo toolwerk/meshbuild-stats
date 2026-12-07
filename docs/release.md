@@ -1,7 +1,8 @@
 # Release
 
 Weitergegeben wird die App außerhalb des App Stores: mit Developer ID signiert, von Apple
-notarisiert, das Ticket im DMG angeheftet. Gebaut wird auf GitHub im Workflow
+notarisiert, das Ticket an App und DMG angeheftet (die App zuerst, damit sie auch nach dem
+Kopieren nach Programme ohne Netz startet). Gebaut wird auf GitHub im Workflow
 [`release.yml`](../.github/workflows/release.yml) auf dem Mac-Runner der Organisation
 (`ci-mac-01`), ausgelöst durch einen Tag `v<X.Y.Z>`.
 

@@ -4,6 +4,10 @@ Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Jede Version 
 einen Abschnitt `## X.Y.Z`; der Workflow `release.yml` übernimmt ihn als Text des
 GitHub-Releases.
 
+## 0.1.1
+
+- Die App im DMG trägt jetzt selbst das Ticket der Notarisierung. Nach dem Kopieren nach Programme startet sie auch ohne Netz.
+
 ## 0.1.0
 
 Erste Version.
