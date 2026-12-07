@@ -7,7 +7,6 @@ ein Verlauf mit Aufträgen, Bauzeit und Belegung je Rechner.
 Die App spricht mit keinem Baurechner selbst. Sie liest, was das installierte
 `meshbuild` per `status --all --json` meldet, und hat keine eigenen Schlüssel.
 
-Konzept und Mockups: https://claude.ai/artifact/SHz2WFT83GcASgvMhcgNEb ·
 Spezifikation: [SPEC.md](SPEC.md)
 
 <p align="center">
