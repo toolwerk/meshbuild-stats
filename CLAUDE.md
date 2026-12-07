@@ -36,7 +36,10 @@ die Erweiterung liest nur diese Datei.
 ## Deploy
 
 - `make install`: Release-Build mit Apple-Development-Signatur nach `~/Applications`, startet ihn.
-  Noch kein Weg zum Weitergeben (Developer ID, Notarisierung, Sparkle fehlen).
+- Weitergabe: Tag `vX.Y.Z` (passend zu `MARKETING_VERSION`, Abschnitt in `CHANGELOG.md`) startet
+  `.github/workflows/release.yml`: Developer ID, notarisiertes DMG, GitHub-Release. Ablauf und
+  Secrets in [docs/release.md](docs/release.md). Lokal: `make release`. Sparkle fehlt noch.
+- CI: `.github/workflows/ci.yml` (Kern-Tests, Build ohne Signatur) auf dem Mac-Runner `ci-mac-01`.
 - Checkliste für den Test von Hand: `docs/testen.md`.
 
 ## Besonderheiten
