@@ -101,5 +101,7 @@ Test von Hand: [docs/testen.md](docs/testen.md).
 
 ## Deploy
 
-`make install` für diesen Mac. Noch kein Release-Weg zum Weitergeben; geplant wie bei Token Stats (Developer ID, Notarisierung,
-Sparkle).
+`make install` für diesen Mac. Zum Weitergeben baut GitHub zu jedem Tag `vX.Y.Z` ein mit
+Developer ID signiertes, notarisiertes DMG und hängt es an das Release (Ablauf in
+[docs/release.md](docs/release.md), Änderungen in [CHANGELOG.md](CHANGELOG.md)). Updates in der
+App (Sparkle) kommen später.

@@ -1,0 +1,36 @@
+name: CI
+
+# Tests des Kerns und Build von App und Widget-Erweiterung, ohne Signatur.
+# Läuft auf dem Mac-Runner der Organisation (ci-mac-01). Pull Requests aus Forks
+# laufen auf den gehosteten Runnern von GitHub. Kein Job nutzt ein Secret.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test und Build
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","macOS"]') || 'macos-latest' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: command -v xcodegen || brew install xcodegen
+      - run: xcodebuild -version
+      - name: Tests des Kerns
+        run: swift test
+        working-directory: Packages/MeshBuildStatsCore
+      - run: xcodegen generate --quiet
+      - name: App und Widgets bauen
+        run: >
+          xcodebuild -project MeshBuildStats.xcodeproj -scheme MeshBuildStats
+          -configuration Release -destination "generic/platform=macOS"
+          -derivedDataPath build/ci -quiet build CODE_SIGNING_ALLOWED=NO

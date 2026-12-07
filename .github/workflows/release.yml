@@ -1,0 +1,80 @@
+name: Release
+
+# Zu jedem Tag v<X.Y.Z>: App mit Developer ID signieren, als DMG notarisieren, Ticket
+# anheften und als GitHub-Release mit dem Abschnitt aus CHANGELOG.md veröffentlichen
+# (scripts/release.sh, docs/release.md). Der Tag muss zu MARKETING_VERSION in
+# project.yml passen.
+#
+# Von Hand (Actions › Release › Run workflow) baut und notarisiert er nur und legt das
+# DMG als Artefakt ab, ohne Release.
+#
+# Repository-Secrets (scripts/ci-secrets.sh): APPLE_API_KEY_ID, APPLE_API_ISSUER_ID,
+# APPLE_API_KEY_P8 (App Store Connect API, base64), APPLE_DEVID_P12 und
+# APPLE_DEVID_P12_PASSWORD (Developer-ID-Zertifikat, base64 .p12), KEYCHAIN_PASSWORD.
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Notarisierte App
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: command -v xcodegen || brew install xcodegen
+      - name: Tests des Kerns
+        run: swift test
+        working-directory: Packages/MeshBuildStatsCore
+      - name: Signierdaten
+        env:
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          P12: ${{ secrets.APPLE_DEVID_P12 }}
+          P12_PASSWORD: ${{ secrets.APPLE_DEVID_P12_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+        run: .github/scripts/apple-signing.sh
+      - id: build
+        name: Bauen, signieren, notarisieren
+        env:
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: APPLE_API_KEY_PATH="$RUNNER_TEMP/apple/AuthKey.p8" scripts/release.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mesh-build-stats-${{ steps.build.outputs.version }}
+          path: ${{ steps.build.outputs.dmg }}
+          if-no-files-found: error
+          retention-days: 30
+      - name: GitHub-Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DMG: ${{ steps.build.outputs.dmg }}
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          notes="$(awk -v v="$VERSION" '/^## /{p = ($2 == v); next} p' CHANGELOG.md | sed '/./,$!d')"
+          [ -n "$notes" ] || { echo "::error::Kein Abschnitt „## $VERSION“ in CHANGELOG.md"; exit 1; }
+          sha="$(shasum -a 256 "$DMG" | cut -d' ' -f1)"
+          {
+            printf '%s\n\n' "$notes"
+            echo "## Installation"
+            echo
+            echo "\`$(basename "$DMG")\` herunterladen, öffnen, **Mesh Build Stats** auf **Programme** ziehen und starten. Braucht ein installiertes \`meshbuild\` (meshbuild-cli)."
+            echo
+            echo "macOS 14 oder neuer, Universal (Apple Silicon und Intel). Mit Developer ID signiert und notarisiert."
+            echo
+            echo "SHA-256: \`$sha\`"
+          } >"$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" "$DMG" --verify-tag \
+            --title "Mesh Build Stats $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+      - name: Signierdaten entfernen
+        if: always()
+        run: .github/scripts/apple-signing.sh --cleanup

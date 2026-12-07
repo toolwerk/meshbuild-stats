@@ -5,7 +5,7 @@ BUILD_DIR := build
 APP := $(BUILD_DIR)/Build/Products/Debug/Mesh Build Stats.app
 CORE := Packages/MeshBuildStatsCore
 
-.PHONY: project build test run demo screenshots probe install clean
+.PHONY: project build test run demo screenshots probe install release clean
 
 project:
 	xcodegen generate --quiet
@@ -57,6 +57,11 @@ install: project
 	rm -rf "$(INSTALL_DIR)/Mesh Build Stats.app"
 	cp -R "$(BUILD_DIR)/Build/Products/Release/Mesh Build Stats.app" "$(INSTALL_DIR)/"
 	open "$(INSTALL_DIR)/Mesh Build Stats.app"
+
+# Notarisiertes DMG mit Developer ID (docs/release.md). Auf GitHub baut es release.yml
+# zu jedem Tag vX.Y.Z.
+release:
+	scripts/release.sh
 
 clean:
 	rm -rf $(BUILD_DIR) MeshBuildStats.xcodeproj
