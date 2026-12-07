@@ -12,6 +12,7 @@ struct PopoverView: View {
     @State private var page: PopoverPage
     @AppStorage("historyPeriod") private var historyPeriod: HistoryPeriod = .week
     @State private var csvCopied = false
+    @Environment(\.overviewWindow) private var overviewWindow
 
     static let width: CGFloat = 372
     static let inset: CGFloat = 14
@@ -43,11 +44,13 @@ struct PopoverView: View {
                 case .history: HistoryPage(store: store, period: $historyPeriod)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: overviewWindow ? .infinity : nil, alignment: .topLeading)
             Divider()
             footer
         }
-        .frame(width: Self.width)
+        .frame(minWidth: Self.width, idealWidth: Self.width,
+               maxWidth: overviewWindow ? .infinity : Self.width,
+               maxHeight: overviewWindow ? .infinity : nil)
         .background {
             Button("", action: actions.openSettings).keyboardShortcut(",", modifiers: .command).hidden()
         }
@@ -88,6 +91,12 @@ struct PopoverView: View {
             }
             .help("Aktualisieren")
             .disabled(store.isDemo)
+            if !overviewWindow {
+                FramedButton(action: actions.openWindow) {
+                    Image(systemName: "macwindow")
+                }
+                .help("Als Fenster öffnen")
+            }
             FramedButton(action: actions.openSettings) {
                 HStack(spacing: 4) { GearIcon(); Text("Einstellungen") }
             }
@@ -117,6 +126,7 @@ struct PopoverView: View {
 struct PopoverActions {
     var openSettings: () -> Void
     var openLog: (OwnJob) -> Void
+    var openWindow: () -> Void = {}
 }
 
 struct ErrorBanner: View {

@@ -43,8 +43,11 @@ Stand 2026-12-06. Was automatisch geprüft ist, steht unten; der Rest braucht ei
     - Erwartung: Anzeige „Symbol + freie Plätze“ zeigt `6/6` in der Menüleiste; „meshbuild“ nennt `~/.cargo/bin/meshbuild` mit Version
 11. **Ohne Symbol**
     - Wo: ⌃⌥M drücken; danach Mesh Build Stats in Spotlight öffnen
-    - Erwartung: ⌃⌥M öffnet und schließt die Übersicht (am Symbol, oder als Fenster oben rechts, wenn das Symbol fehlt); Öffnen über Spotlight zeigt sie ebenso
-12. **Rechner weg**
+    - Erwartung: ⌃⌥M öffnet und schließt die Übersicht (am Symbol, oder als Fenster, wenn das Symbol fehlt); Öffnen über Spotlight zeigt sie ebenso
+12. **Als Fenster**
+    - Wo: Fenster-Knopf unten im Popover (neben Aktualisieren) oder Rechtsklick › „Fenster öffnen“
+    - Erwartung: normales Fenster „Mesh Build Stats“ mit denselben drei Seiten, Größe frei ziehbar, Inhalt wächst mit; nach Schließen und erneutem Öffnen an derselben Stelle
+13. **Rechner weg**
     - Wo: optional, einen Pi vom Netz nehmen
     - Erwartung: grauer Punkt, Chip „weg seit …“, letzte Werte bleiben stehen, Symbol gelb
 

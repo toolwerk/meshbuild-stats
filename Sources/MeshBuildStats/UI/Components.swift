@@ -192,6 +192,8 @@ func copyToPasteboard(_ text: String) {
 extension EnvironmentValues {
     /// Offscreen gezeichnet (Screenshots): ImageRenderer zeichnet keine ScrollView.
     @Entry var staticRendering = false
+    /// Die Übersicht steht im eigenen Fenster: Breite und Höhe folgen dem Fenster.
+    @Entry var overviewWindow = false
 }
 
 /// ScrollView mit Höchsthöhe, die sich an den Inhalt anschmiegt; offscreen ohne Scrollen.
@@ -199,10 +201,14 @@ struct PopoverScroll<Content: View>: View {
     var maxHeight: CGFloat
     @ViewBuilder var content: () -> Content
     @Environment(\.staticRendering) private var staticRendering
+    @Environment(\.overviewWindow) private var overviewWindow
 
     var body: some View {
         if staticRendering {
             content()
+        } else if overviewWindow {
+            ScrollView { content() }
+                .frame(maxHeight: .infinity, alignment: .top)
         } else {
             ScrollView { content() }
                 .frame(maxHeight: maxHeight)
