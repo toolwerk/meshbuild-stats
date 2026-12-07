@@ -1,0 +1,40 @@
+{
+  "format": 2,
+  "projekt": {
+    "owner": "toolwerk",
+    "nummer": 18
+  },
+  "review": {
+    "regeln": [
+      {
+        "muster": [
+          ".github/workflows/**"
+        ],
+        "linsen": [
+          "security",
+          "wartbarkeit",
+          "tests"
+        ]
+      },
+      {
+        "muster": [
+          ".github/scripts/**",
+          "scripts/**"
+        ],
+        "linsen": [
+          "security",
+          "wartbarkeit",
+          "tests"
+        ]
+      },
+      {
+        "muster": [
+          "Packages/MeshBuildStatsCore/Tests/**"
+        ],
+        "linsen": [
+          "tests"
+        ]
+      }
+    ]
+  }
+}
