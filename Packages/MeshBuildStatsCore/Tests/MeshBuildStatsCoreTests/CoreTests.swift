@@ -21,6 +21,44 @@ let t0 = Date(timeIntervalSince1970: 1_796_592_500)
     }
 }
 
+@Suite struct UpdateTests {
+    static var info: [String: Any] { [
+        "SUFeedURL": "https://github.com/toolwerk/meshbuild-stats/releases/download/updates/appcast.xml",
+        "SUPublicEDKey": "gHICAImjFRmufiBOWGjw/ygR6TEWI2N2u6bYczryWnI=",
+        "CFBundleVersion": "42",
+    ] }
+    static let app = "/Applications/Mesh Build Stats.app"
+
+    @Test func releasedBundleIsEnabled() {
+        #expect(UpdateConfig.isEnabled(path: Self.app, info: Self.info))
+    }
+
+    @Test func notAnApp() {
+        #expect(!UpdateConfig.isEnabled(path: "/usr/local/bin/meshbuildstats", info: Self.info))
+    }
+
+    @Test(arguments: [
+        ("SUFeedURL", nil), ("SUFeedURL", "http://example.org/appcast.xml"),
+        ("SUPublicEDKey", nil), ("SUPublicEDKey", ""), ("SUPublicEDKey", "__SPARKLE_KEY__"),
+        ("CFBundleVersion", nil), ("CFBundleVersion", "0"), ("CFBundleVersion", "-3"),
+        ("CFBundleVersion", "0.2.0"), ("CFBundleVersion", ""),
+    ] as [(String, String?)])
+    func disabledWithout(key: String, value: String?) {
+        var info = Self.info
+        info[key] = value
+        #expect(!UpdateConfig.isEnabled(path: Self.app, info: info))
+    }
+
+    @Test func texts() {
+        let ready = UpdateNotice(version: "0.2.1", readyToInstall: true)
+        #expect(ready.text == "Version 0.2.1 ist bereit.")
+        #expect(ready.button == "Jetzt neu starten")
+        let found = UpdateNotice(version: "0.2.1", readyToInstall: false)
+        #expect(found.text == "Version 0.2.1 ist verfügbar.")
+        #expect(found.button == "Ansehen")
+    }
+}
+
 @Suite struct ParserTests {
     @Test func realStatusAll() throws {
         let status = try MeshJSON.statusAll(try fixture("status-all"))

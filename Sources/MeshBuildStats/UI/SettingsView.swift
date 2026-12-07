@@ -6,6 +6,8 @@ import SwiftUI
 struct SettingsView: View {
     @Bindable var settings: AppSettings
     let store: MeshStore
+    /// Nil in Demo und Screenshots.
+    var updater: UpdaterController? = nil
 
     var body: some View {
         Form {
@@ -47,6 +49,7 @@ struct SettingsView: View {
                     }
                 }
             }
+            updatesSection
         }
         .formStyle(.grouped)
         .frame(width: 460)
@@ -54,5 +57,34 @@ struct SettingsView: View {
         .onChange(of: settings.showLocal) { store.poke() }
         .onChange(of: settings.activeInterval) { store.poke() }
         .onChange(of: settings.idleInterval) { store.poke() }
+    }
+
+    /// Sparkle, nur in der veröffentlichten App (SPEC §7).
+    private var updatesSection: some View {
+        let available = updater?.isAvailable == true
+        return Section("Updates") {
+            Toggle("Automatisch nach Updates suchen", isOn: Binding(
+                get: { updater?.automaticallyChecks ?? false },
+                set: { updater?.automaticallyChecks = $0 }))
+                .disabled(!available)
+            LabeledContent("Version") {
+                HStack(spacing: 8) {
+                    Text(Self.version).textSelection(.enabled)
+                    Button("Jetzt suchen") { updater?.checkForUpdates() }
+                        .disabled(!available)
+                }
+            }
+            if !available {
+                Text("Updates nur in der veröffentlichten App")
+                    .font(.system(size: 11)).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private static var version: String {
+        let info = Bundle.main.infoDictionary ?? [:]
+        let short = info["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info["CFBundleVersion"] as? String ?? "?"
+        return "\(short) (\(build))"
     }
 }

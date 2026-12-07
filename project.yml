@@ -9,6 +9,10 @@ packages:
   # Gemeinsamer Kern von App und Widget-Erweiterung (SPEC §10).
   MeshBuildStatsCore:
     path: Packages/MeshBuildStatsCore
+  # Updates in der App (SPEC §11), einzige fremde Abhängigkeit, nur in der App selbst.
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: "2.6.0"
 
 settings:
   base:
@@ -19,7 +23,9 @@ settings:
     DEVELOPMENT_TEAM: ""
     ENABLE_HARDENED_RUNTIME: YES
     MARKETING_VERSION: "0.2.0"
-    CURRENT_PROJECT_VERSION: "$(MARKETING_VERSION)"
+    # Build-Nummer, die Sparkle vergleicht. Lokal 0 (Updates aus); scripts/release.sh setzt
+    # die Zahl der Commits ein (docs/release.md).
+    CURRENT_PROJECT_VERSION: "0"
     # App Group für die Widgets, mit Team-ID-Präfix wie bei Token Stats: macOS lässt nur
     # Apps desselben Teams an den Container.
     APP_GROUP: "$(DEVELOPMENT_TEAM).de.toolwerk.MeshBuildStats"
@@ -32,6 +38,7 @@ targets:
       - path: Sources/MeshBuildStats
     dependencies:
       - package: MeshBuildStatsCore
+      - package: Sparkle
       - target: MeshBuildStatsWidgets
     # Ohne Sandbox: die App startet `meshbuild` und liest ~/.meshbuild.
     entitlements:

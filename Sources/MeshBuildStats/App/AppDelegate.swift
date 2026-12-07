@@ -22,6 +22,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     private var settingsWindow: NSWindow?
     private var logWindows: [String: NSWindow] = [:]
     private var lastIcon: StatusIcon.Input?
+    /// Erst nach Screenshots, Probe und Demo angelegt: Dort soll Sparkle nicht starten.
+    private var updater: UpdaterController?
 
     override init() {
         #if DEBUG
@@ -65,6 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             store.showDemo()
             return
         }
+        updater = UpdaterController()
         notifier.start()
         store.start()
         widgets.start()
@@ -185,7 +188,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             return
         }
         if popover.isShown { popover.performClose(nil) }
-        let controller = NSHostingController(rootView: PopoverView(store: store, page: page, actions: overviewActions))
+        let controller = NSHostingController(rootView: PopoverView(store: store, page: page, actions: overviewActions, updater: updater))
         controller.sizingOptions = .preferredContentSize
         popover.contentViewController = controller
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
@@ -219,7 +222,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         }()
         // Frische View wie beim Popover, damit die Startseite neu gewählt wird.
         if !window.isVisible || page != nil {
-            let view = PopoverView(store: store, page: page, actions: overviewActions)
+            let view = PopoverView(store: store, page: page, actions: overviewActions, updater: updater)
                 .environment(\.overviewWindow, true)
             let controller = NSHostingController(rootView: view)
             controller.sizingOptions = []
@@ -269,6 +272,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         menu.addItem(loginItem)
 
         menu.addItem(.separator())
+        if updater?.isAvailable == true {
+            menu.addItem(withTitle: "Nach Updates suchen …", action: #selector(checkForUpdates), keyEquivalent: "").target = self
+        }
         menu.addItem(withTitle: "Einstellungen …", action: #selector(openSettings), keyEquivalent: ",").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "Mesh Build Stats beenden", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
@@ -291,12 +297,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
 
     @objc private func toggleLaunchAtLogin() { settings.launchAtLogin.toggle() }
 
+    @objc private func checkForUpdates() { updater?.checkForUpdates() }
+
     // MARK: Fenster
 
     @objc private func openSettings() {
         popover.performClose(nil)
         if settingsWindow == nil {
-            let controller = NSHostingController(rootView: SettingsView(settings: settings, store: store))
+            let controller = NSHostingController(rootView: SettingsView(settings: settings, store: store, updater: updater))
             controller.sizingOptions = .preferredContentSize
             let window = NSWindow(contentViewController: controller)
             window.title = "Einstellungen"
